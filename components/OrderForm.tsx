@@ -51,7 +51,13 @@ function buildMessage(form: FormState, files: File[]): string {
   if (form.material) lines.push(`Материал: ${form.material}`)
   if (form.urgency)  lines.push(`Срочность: ${URGENCY_LABELS[form.urgency]}`)
   if (form.comment)  lines.push(`Комментарий: ${form.comment}`)
-  if (files.length)  lines.push(`\nФайлы (вышлю следующим сообщением): ${files.map(f => f.name).join(', ')}`)
+  if (files.length) {
+    lines.push(
+      '\n⚠️ Файл не передан с сайта',
+      `Клиент выбрал: ${files.map(f => f.name).join(', ')}`,
+      'Ожидается отдельным сообщением. Если вложение не поступило — запросите его у клиента.',
+    )
+  }
   return lines.join('\n')
 }
 
@@ -83,6 +89,14 @@ export function OrderForm() {
   const [files,      setFiles]      = useState<File[]>([])
   const [fileErr,    setFileErr]    = useState('')
   const [opened,     setOpened]     = useState<Channel | null>(null)
+  const [pendingMessenger, setPendingMessenger] = useState<Exclude<Channel, 'email'> | null>(null)
+  const attachmentDialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = attachmentDialogRef.current
+    if (pendingMessenger && dialog && !dialog.open) dialog.showModal()
+    return () => { if (dialog?.open) dialog.close() }
+  }, [pendingMessenger])
   const [emailState, setEmailState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle')
   const [emailErr,   setEmailErr]   = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -163,7 +177,7 @@ export function OrderForm() {
     whatsapp: 'WhatsApp',
   }
 
-  const handleSend = useCallback(async (channel: Channel) => {
+  const handleSend = useCallback(async (channel: Channel, attachmentsConfirmed = false) => {
     if (sendingRef.current || (channel === 'email' && emailState === 'ok')) return
     if (!isPlausibleContact(form.contact)) {
       setContactErr('Укажите телефон, email или никнейм, чтобы мы могли ответить')
@@ -177,6 +191,11 @@ export function OrderForm() {
       return
     }
     setAgreedErr(false)
+    if (channel !== 'email' && files.length > 0 && !attachmentsConfirmed) {
+      setPendingMessenger(channel)
+      return
+    }
+    setPendingMessenger(null)
     trackGoal('order_submit_attempt', { channel, form_id: 'calc' })
 
     if (channel === 'email') {
@@ -394,9 +413,12 @@ export function OrderForm() {
             )}
           </div>
           <p id="order-files-error" role="alert" className="ym-hide-content mt-2 text-xs text-red-600">{fileErr}</p>
+          <p className="mt-2 text-sm text-[#5C5852]">
+            Через почту отправим файлы вместе с заявкой. В мессенджере потребуется прикрепить их вручную.
+          </p>
           {files.length > 0 && (
-            <p id="order-files-help" className="mt-2 text-xs text-[#5C5852]">
-              Названия файлов попадут в текст сообщения. После открытия мессенджера — отправьте файлы следующим сообщением.
+            <p id="order-files-help" className="mt-2 text-sm font-semibold text-[#5C5852]">
+              Файлы только выбраны — ещё не отправлены. При переходе в мессенджер передаётся текст заявки без вложений.
             </p>
           )}
         </div>
@@ -546,6 +568,34 @@ export function OrderForm() {
           «Почта» — письмо отправится прямо с сайта. Мессенджеры — откроется чат с готовым текстом.
         </p>
       </div>
+      {pendingMessenger && (
+        <dialog
+          ref={attachmentDialogRef}
+          aria-labelledby="order-attachment-title"
+          aria-describedby="order-attachment-description"
+          onCancel={() => setPendingMessenger(null)}
+          className="m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-[#E8E6E0] bg-white p-5 text-[#1A1A1A] shadow-xl backdrop:bg-black/60 sm:p-7"
+        >
+          <h3 id="order-attachment-title" className="text-xl font-bold">Файл нужно отправить отдельно</h3>
+          <p id="order-attachment-description" className="mt-3 text-base leading-relaxed">
+            В {CHANNEL_LABELS[pendingMessenger]} откроется текст заявки без вложений.
+            Отправьте заявку, затем прикрепите выбранные файлы через скрепку (📎) в этом же чате:
+          </p>
+          <ul className="ym-hide-content my-4 list-inside list-disc space-y-2 text-sm">
+            {files.map(file => <li key={file.name} className="[overflow-wrap:anywhere]">{file.name}</li>)}
+          </ul>
+          <div className="flex flex-col gap-3">
+            <button type="button" onClick={() => void handleSend(pendingMessenger, true)}
+              className="min-h-11 rounded-xl bg-[#C94700] px-4 py-3 text-base font-semibold text-white hover:bg-[#A83B00] active:bg-[#8C3100] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] focus-visible:ring-offset-2">
+              Понятно, открыть {CHANNEL_LABELS[pendingMessenger]}
+            </button>
+            <button type="button" onClick={() => setPendingMessenger(null)}
+              className="min-h-11 rounded-xl border border-[#E8E6E0] px-4 py-3 text-base font-semibold hover:bg-[#F5F4F0] active:bg-[#E8E6E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] focus-visible:ring-offset-2">
+              Вернуться к заявке
+            </button>
+          </div>
+        </dialog>
+      )}
     </form>
   )
 }
