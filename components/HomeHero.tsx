@@ -69,8 +69,8 @@ export function HomeHero() {
 
           <div className={styles.actions}>
             <div className={styles.buttons}>
-              <a className={styles.primary} href={business.telegram} target="_blank" rel="noopener noreferrer">
-                Обсудить задачу <span aria-hidden="true">→</span>
+              <a className={styles.primary} href="#calc">
+                Получить расчёт <span aria-hidden="true">→</span>
               </a>
               <Link className={styles.secondary} href="/products"><HeroIcon name="image" />Посмотреть изделия</Link>
             </div>
