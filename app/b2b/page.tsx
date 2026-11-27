@@ -77,7 +77,7 @@ const clients = [
 const technologies = [
   {
     title: 'Лазерная резка',
-    desc:  'Фанера, акрил, МДФ, ПВХ, кожа, картон. Точность ±0,1 мм. Сложные контуры без доп. обработки.',
+    desc:  'Фанера, акрил, МДФ, кожа, картон. Точность ±0,1 мм. Сложные контуры без доп. обработки.',
     img:   '/images/services/lazernaya-rezka.jpg',
     alt:   'Лазерная резка для бизнеса',
     href:  '/services/lazernaya-rezka',
