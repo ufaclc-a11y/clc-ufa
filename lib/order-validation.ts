@@ -6,6 +6,26 @@ export const MAX_FILE_BYTES  = 20 * 1024 * 1024   // 20 МБ на файл
 export const MAX_TOTAL_BYTES = 40 * 1024 * 1024   // 40 МБ суммарно
 export const MAX_FIELD_LEN   = 2000               // максимум символов в текстовом поле
 
+/** Only these inquiry fields can reach the mail body/subject. Unknown keys are ignored. */
+const INQUIRY_FIELDS = [
+  'name', 'contact', 'company', 'source_path', 'product', 'size',
+  'qty', 'material', 'urgency', 'comment',
+] as const
+
+/** JSON types are untrusted at runtime, regardless of TypeScript annotations. */
+export function normalizeInquiryFields(input: unknown): Record<string, string> | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null
+  const values = input as Record<string, unknown>
+  const fields: Record<string, string> = {}
+  for (const key of INQUIRY_FIELDS) {
+    if (!Object.prototype.hasOwnProperty.call(values, key)) continue
+    const value = values[key]
+    if (typeof value !== 'string') return null
+    fields[key] = value.slice(0, MAX_FIELD_LEN)
+  }
+  return fields
+}
+
 export const ALLOWED_EXT = new Set([
   'jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'ai', 'eps', 'svg', 'dxf', 'cdr', 'step', 'stp', 'zip',
 ])

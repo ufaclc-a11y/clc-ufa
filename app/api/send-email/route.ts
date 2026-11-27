@@ -3,7 +3,7 @@ import nodemailer from 'nodemailer'
 import { business } from '@/data/contacts'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import {
-  MAX_FILES, MAX_FIELD_LEN, isSpam, hasContact, checkAttachment, escapeHtml,
+  MAX_FILES, MAX_FIELD_LEN, isSpam, hasContact, checkAttachment, escapeHtml, normalizeInquiryFields,
 } from '@/lib/order-validation'
 
 // Создаём транспортер один раз на весь процесс (DNS резолвится при первом sendMail)
@@ -55,11 +55,12 @@ export async function POST(req: Request) {
 
     // Парсим FormData (поддерживаем файлы) или JSON
     const contentType = req.headers.get('content-type') ?? ''
-    const body: Record<string, string> = {}
+    let rawBody: unknown
     const attachments: { filename: string; content: Buffer }[] = []
     let totalBytes = 0
 
     if (contentType.includes('multipart/form-data')) {
+      const fields: Record<string, string> = {}
       const fd = await req.formData()
       const entries = Array.from(fd.entries())
       for (const [key, value] of entries) {
@@ -73,11 +74,21 @@ export async function POST(req: Request) {
           const buf = Buffer.from(await value.arrayBuffer())
           attachments.push({ filename: value.name, content: buf })
         } else if (typeof value === 'string') {
-          body[key] = value.slice(0, MAX_FIELD_LEN)
+          fields[key] = value.slice(0, MAX_FIELD_LEN)
         }
       }
+      rawBody = fields
     } else {
-      Object.assign(body, await req.json())
+      try {
+        rawBody = await req.json()
+      } catch {
+        return NextResponse.json({ error: 'Некорректный запрос' }, { status: 400 })
+      }
+    }
+
+    const body = normalizeInquiryFields(rawBody)
+    if (!body) {
+      return NextResponse.json({ error: 'Некорректные поля заявки' }, { status: 400 })
     }
 
     // Honeypot: поле скрыто от людей, заполняют только боты — тихо «успех», ничего не шлём
