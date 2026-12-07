@@ -20,7 +20,13 @@ test('opt-in product case has exactly three narrative sections and one working p
   assert.doesNotMatch(html, /pt-24/)
   assert.match(html, /data-cta-position="final"/)
   assert.equal(generated.find(record => record.id === item.id)!.contentFactory.packVersion, 7)
-  assert.deepEqual(publicCases.filter(c => c.presentation === 'product-first').map(c => c.id), ['company-gift-infinity', 'murmiau-engraved-tag'])
+  assert.deepEqual(publicCases.filter(c => c.presentation === 'product-first').map(c => c.id), ['company-gift-infinity', 'murmiau-engraved-tag', '18-akrilovyh-nagrad-dlya-festivalya'])
+  const awards = getPublicCase('18-akrilovyh-nagrad-dlya-festivalya')!
+  assert.equal(awards.image, '/images/portfolio/p-32bc5083fbe9.jpg')
+  assert.deepEqual(caseSections(awards).map(section => section.heading), ['Задача', 'Как сделали', 'Результат'])
+  const awardsHtml = renderToStaticMarkup(await CasePage({ params: Promise.resolve({ slug: awards.id }) }))
+  assert.match(awardsHtml, /data-primary-cta/)
+  assert.match(awardsHtml, /p-32bc5083fbe9/)
   const legacy = getPublicCase('medali-dzudo')!
   assert.equal(legacy.presentation, undefined)
   const old = renderToStaticMarkup(await CasePage({ params: Promise.resolve({ slug: legacy.id }) }))
