@@ -510,5 +510,52 @@
       "payloadHash": "7f1de027d70504aea3c2a2a3d85e3e5544a971a7af4226e221bcb4faa08610ae",
       "importedAt": "2026-11-21T05:00:18.183Z"
     }
+  },
+  {
+    "presentation": "product-first",
+    "storyLevel": "A",
+    "autoRelatedCases": false,
+    "serviceLinks": [
+      "/services/uf-pechat",
+      "/services/izgotovlenie-izdelij"
+    ],
+    "classification": {
+      "technologies": [
+        "uv-printing"
+      ],
+      "material": "acrylic",
+      "type": "award"
+    },
+    "id": "18-akrilovyh-nagrad-dlya-festivalya",
+    "title": "18 акриловых наград для районного фестиваля",
+    "client": "",
+    "category": "Реальный проект",
+    "image": "/images/cases/content-factory/18-akrilovyh-nagrad-dlya-festivalya-5d36a4b125e6.jpg",
+    "imageAlt": "Готовые акриловые статуэтки районного фестиваля на прозрачных подставках",
+    "images": [
+      {
+        "src": "/images/cases/content-factory/18-akrilovyh-nagrad-dlya-festivalya-5d36a4b125e6.jpg",
+        "alt": "Готовые акриловые статуэтки районного фестиваля на прозрачных подставках",
+        "stage": "result",
+        "width": 800,
+        "height": 600
+      }
+    ],
+    "task": "Для районного фестиваля изготовили 18 наград из прозрачного акрила. У статуэток общий геометрический рисунок, а подписи различаются: на фото видны награды за I, II и III места и названия номинаций.",
+    "solution": "Цветные элементы и текст нанесли полноцветной УФ-печатью. Часть акрила оставили прозрачной: за рисунком виден фон, а сама награда стоит на прозрачной подставке.",
+    "result": "Для похожего тиража можно менять подписи, места и номинации, сохраняя общий дизайн. Для расчёта укажите размер, тираж и дату мероприятия. Если есть логотип, макет или список надписей, приложите их.",
+    "price": "",
+    "qty": "",
+    "deadline": "",
+    "tags": [],
+    "contentFactory": {
+      "schemaVersion": "content-factory.website-case.v1",
+      "projectId": "clc-telegram-917",
+      "packId": "clc-telegram-917-website-v1",
+      "packVersion": 1,
+      "approvalHash": "3f690e659ab94510bfe5b22801613793d0125a30f8271af6921c9037fc81f1e6",
+      "payloadHash": "5f8cac46ccf3925a48bc5c369c3db710ea6d29a40ec351fe5041f107ffd1ff26",
+      "importedAt": "2026-12-07T05:03:30.769Z"
+    }
   }
 ]
