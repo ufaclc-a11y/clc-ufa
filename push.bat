@@ -1,5 +1,5 @@
 @echo off
-cd /d D:\clc-ufa3
+cd /d "%~dp0"
 
 echo Введите комментарий к изменениям:
 set /p msg="> "

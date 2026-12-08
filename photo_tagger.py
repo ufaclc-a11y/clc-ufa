@@ -8,7 +8,8 @@ from tkinter import messagebox, filedialog
 from PIL import Image, ImageTk
 import json, os, glob, sys
 
-RESULTS_FILE = "D:/clc-ufa3/photo_tags.json"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+RESULTS_FILE = os.path.join(ROOT, "photo_tags.json")
 
 # ── Категории с группировкой (сортировка по алфавиту, дубли удалены) ─────────
 def _dedup_sorted(lst):
@@ -86,7 +87,7 @@ ALL_CATS = [cat for _, cats in CATEGORY_GROUPS for cat in cats]
 
 # ─── Состояние ───────────────────────────────────────────────────────────────
 
-DEFAULT_DIRS = ["D:/TGArhiv/photos"]
+DEFAULT_DIRS = [os.path.join(ROOT, "NewPhoto")]
 
 def load_state():
     if os.path.exists(RESULTS_FILE):
