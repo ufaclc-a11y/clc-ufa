@@ -47,7 +47,7 @@ const requirements: Record<Kind, { title: string; items: string[]; link: string;
 
 const linkClass = 'inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-semibold cursor-pointer hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A84300] focus-visible:ring-offset-2 active:scale-[0.98] transition-[transform,opacity]'
 
-export function OrderRequirements({ kind }: { kind: Kind }) {
+export function OrderRequirements({ kind, ctaLabel }: { kind: Kind; ctaLabel?: string }) {
   const content = requirements[kind]
   return (
     <section className="bg-[#F5F4F0] py-12 sm:py-16" aria-labelledby="order-requirements-title">
@@ -62,7 +62,7 @@ export function OrderRequirements({ kind }: { kind: Kind }) {
           ))}
         </ol>
         <div className="mt-7 flex flex-wrap gap-3">
-          <a href="#calc" className={`${linkClass} bg-[#1A1A1A] text-white`}>Отправить макет и получить расчёт</a>
+          <a href="#calc" className={`${linkClass} bg-[#1A1A1A] text-white`}>{ctaLabel ?? 'Отправить макет и получить расчёт'}</a>
           <Link href={content.link} className={`${linkClass} border border-[#D7D3CB] text-[#A84300]`}>{content.label}</Link>
         </div>
       </div>

@@ -66,6 +66,7 @@ export default async function ServicePage({ params }: Props) {
   const { slug } = await params
   const service = services.find(s => s.slug === slug)
   if (!service) notFound()
+  const isEngraving = service.slug === 'gravirovka-na-nemetalah'
 
   const others = services.filter(s => s.slug !== service.slug)
 
@@ -155,8 +156,11 @@ export default async function ServicePage({ params }: Props) {
           <p className="text-lg text-white/55 max-w-2xl leading-relaxed mb-10">
             {service.description}
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="#calc" className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 py-3.5 font-semibold text-[#1A1A1A] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] active:scale-[0.98] transition-[transform,opacity]">Отправить макет</a>
+          <div className={`flex flex-wrap gap-3${isEngraving ? ' items-start' : ''}`}>
+            <div className={isEngraving ? 'flex max-w-full flex-col gap-2' : undefined}>
+              <a href="#calc" className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 py-3.5 font-semibold text-[#1A1A1A] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] active:scale-[0.98] transition-[transform,opacity]">{isEngraving ? 'Узнать цену' : 'Отправить макет'}</a>
+              {isEngraving && <p className="max-w-[18rem] pl-1 text-sm leading-snug text-white/75">Макет не нужен. Пришлите фото или опишите задачу</p>}
+            </div>
             <a
               href={`https://wa.me/79374838003?text=${waText}`}
               target="_blank" rel="noopener noreferrer"
@@ -217,7 +221,7 @@ export default async function ServicePage({ params }: Props) {
       )}
 
       {service.slug === 'lazernaya-rezka' && <OrderRequirements kind="laser" />}
-      {service.slug === 'gravirovka-na-nemetalah' && <OrderRequirements kind="engraving" />}
+      {service.slug === 'gravirovka-na-nemetalah' && <OrderRequirements kind="engraving" ctaLabel="Запросить расчёт" />}
 
       {/* ── АССОРТИМЕНТ (только если есть featuredProducts) ── */}
       {service.featuredProducts && service.featuredProducts.length > 0 && (
