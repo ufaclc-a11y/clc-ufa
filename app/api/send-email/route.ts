@@ -38,6 +38,26 @@ if (process.env.SMTP_USER && process.env.SMTP_PASS) {
 const RL_LIMIT  = 5
 const RL_WINDOW = 10 * 60 * 1000
 
+// A matching tag is an attribution hint, not proof of a paid click.
+function fromTagged2GisLanding(referer: string | null): boolean {
+  if (!referer) return false
+  try {
+    const url = new URL(referer)
+    if (url.origin !== 'https://clc-ufa.ru' || url.pathname !== '/') return false
+    return Object.entries({
+      utm_source: '2gis',
+      utm_medium: 'paid',
+      utm_campaign: 'clc_2gis_606860293_03',
+      utm_content: 'search_website_button',
+    }).every(([key, expected]) => {
+      const values = url.searchParams.getAll(key)
+      return values.length === 1 && values[0] === expected
+    })
+  } catch {
+    return false
+  }
+}
+
 export async function POST(req: Request) {
   try {
     // Анти-флуд по IP — до парсинга тела, чтобы отсекать большие payload'ы.
@@ -120,6 +140,8 @@ export async function POST(req: Request) {
     const lines = [
       body.name     && `<b>Имя:</b> ${esc(body.name)}`,
       body.source_path && `<b>Страница заявки:</b> ${esc(body.source_path)}`,
+      fromTagged2GisLanding(req.headers.get('referer')) &&
+        '<b>Метка кампании:</b> 2ГИС (clc_2gis_606860293_03)',
       body.contact  && `<b>Контакт:</b> ${esc(body.contact)}`,
       body.product  && `<b>Изделие:</b> ${esc(body.product)}`,
       body.size     && `<b>Размер:</b> ${esc(body.size)}`,

@@ -93,6 +93,36 @@ test('JSON and multipart inquiry fields share the same length bound', async () =
   assert.equal(other.sent[0].html, f.sent[0].html)
 })
 
+test('accepted form mail includes the known 2GIS campaign from the tagged landing', async () => {
+  const f = fixture()
+  const route = f.load('app/api/send-email/route.ts') as unknown as Route
+  const form = new FormData()
+  form.set('contact', 'synthetic')
+  const response = await route.POST(new Request('https://clc-ufa.ru/api/send-email', {
+    method: 'POST', body: form,
+    headers: { Referer: 'https://clc-ufa.ru/?utm_source=2gis&utm_medium=paid&utm_campaign=clc_2gis_606860293_03&utm_content=search_website_button&text=never-copy-this' },
+  }))
+  assert.deepEqual(await response.json(), { ok: true, submitted: true })
+  assert.match(String(f.sent[0].html), /clc_2gis_606860293_03/)
+  assert.doesNotMatch(String(f.sent[0].html), /never-copy-this/)
+})
+
+test('untagged, foreign and ambiguous referrers do not add a campaign to form mail', async () => {
+  const f = fixture()
+  const route = f.load('app/api/send-email/route.ts') as unknown as Route
+  const tags = '?utm_source=2gis&utm_medium=paid&utm_campaign=clc_2gis_606860293_03&utm_content=search_website_button'
+  for (const referer of ['', 'not a URL', 'https://clc-ufa.ru/', `https://example.invalid/${tags}`, `https://clc-ufa.ru/${tags}&utm_source=other`]) {
+    const form = new FormData()
+    form.set('contact', 'synthetic')
+    form.set('utm_campaign', 'clc_2gis_606860293_03')
+    const response = await route.POST(new Request('https://clc-ufa.ru/api/send-email', {
+      method: 'POST', body: form, headers: referer ? { Referer: referer } : {},
+    }))
+    assert.equal(response.status, 200)
+    assert.doesNotMatch(String(f.sent.at(-1)?.html), /clc_2gis_606860293_03/)
+  }
+})
+
 test('normal inquiry cannot change recipients or load attachment paths from JSON', async () => {
   const f = fixture()
   const response = await f.post({
