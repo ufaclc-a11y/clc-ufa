@@ -18,21 +18,39 @@ run_as_app git fetch --all --prune
 run_as_app git reset --hard origin/main
 run_as_app git clean -fd
 run_as_app npm ci --include=dev
-run_as_app npm run build
+# Собираем в отдельную папку: работающий сайт всё это время читает прежнюю .next
+# и не ломается. Подмена — только после успешной сборки.
+run_as_app rm -rf .next-build .next.old
+if ! run_as_app env NEXT_DIST_DIR=.next-build npm run build; then
+  run_as_app rm -rf .next-build
+  echo "Сборка упала, текущая версия сайта не тронута" >&2
+  exit 1
+fi
 run_as_app npm prune --omit=dev
 
-mkdir -p "$APP_DIR/.next/cache"
 chown -R "$APP_USER:$APP_GROUP" "$APP_DIR"
 chmod -R go-w,o-rwx "$APP_DIR"
+
+# Простой — только на время перезапуска (секунды).
+if [ -d .next ]; then mv .next .next.old; fi
+mv .next-build .next
+mkdir -p "$APP_DIR/.next/cache"
+chown -R "$APP_USER:$APP_GROUP" "$APP_DIR/.next"
 
 systemctl restart clc-ufa.service
 for _ in $(seq 1 15); do
   if curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/; then
     echo "Deploy OK"
+    rm -rf .next.old
     exit 0
   fi
   sleep 2
 done
 
 journalctl -u clc-ufa.service -n 50 --no-pager
+if [ -d .next.old ]; then
+  echo "Сайт не поднялся — откатываюсь на прежнюю сборку" >&2
+  rm -rf .next && mv .next.old .next
+  systemctl restart clc-ufa.service
+fi
 exit 1
