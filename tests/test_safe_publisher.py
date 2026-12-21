@@ -61,6 +61,18 @@ class BatchTests(unittest.TestCase):
         self.assertFalse((self.new / 'one.jpg').exists())
         self.assertEqual((self.new / '_published' / 'one.jpg').read_bytes(), b'original')
 
+    def test_archive_moves_originals_to_external_published_folder(self):
+        import safe_photo_publisher as core
+        batch = core.prepare_batch(self.new, [('one.jpg', ['a'], ['tag'])],
+                                   lambda src, dst: dst.write_bytes(src.read_bytes()),
+                                   lambda src: '.jpg')
+        batch['verified'] = True
+        done = Path(self.temp.name) / 'Опубликованные'
+        core.archive_batch(self.new, batch, self.assign, done)
+        self.assertFalse((self.new / 'one.jpg').exists())
+        self.assertEqual((done / 'one.jpg').read_bytes(), b'original')
+        self.assertFalse((self.new / '_published').exists())
+
     def test_conversion_uses_frozen_original_with_source_extension(self):
         import safe_photo_publisher as core
         def convert(source, target):
@@ -544,7 +556,7 @@ class WorkerTests(unittest.TestCase):
         namespace = dict(vars(core))
         namespace.update({'os': os, 'json': json, 'Path': Path, 'ROOT': str(self.new.parent),
                           'NEWDIR': str(self.new), 'ASSIGN_FILE': str(self.new / '.assignments.json'),
-                          'PUBLISHED': str(self.new / '_published'), 'DEST': str(self.new.parent / 'portfolio'),
+                          'PUBLISHED': str(self.new / '_published'), 'PUBLISHED_DIR': None, 'DEST': str(self.new.parent / 'portfolio'),
                           'MANIFEST': str(self.new.parent / 'manifest.json'), 'CARD': 'card', 'collections': __import__('collections'), 'GREEN': 'green', 'ORANGE': 'orange',
                           'categories_for': lambda tags: ['a'], 'unmapped': lambda tags: [], 'SKIP_TAGS': set(),
                           'safe_publisher': core, 'EXTS': ('.jpg',),

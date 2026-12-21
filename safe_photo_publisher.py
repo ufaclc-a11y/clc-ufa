@@ -246,6 +246,9 @@ def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
         value = git(root, 'config', '--get', key, check=False)
         if value.returncode == 0:
             identity[key] = value.stdout.strip()
+    # Дизайнерам не нужно настраивать Git: без личных данных коммитит служебный автор.
+    identity.setdefault('user.name', 'CLC Photo Publisher')
+    identity.setdefault('user.email', 'photos@clc-ufa.ru')
     for attempt in range(attempts):
         log('Чистая копия свежего main, попытка ' + str(attempt + 1))
         # A cleanup failure must not mask durable successful-push evidence.
@@ -447,13 +450,13 @@ def prepare_batch(newdir, selected, convert, extension):
     return batch
 
 
-def archive_batch(newdir, batch, assignments):
+def archive_batch(newdir, batch, assignments, archive_dir=None):
     """Copy first, validate all sources, then remove; journal recoverable archive paths."""
     if not batch.get('verified'):
         raise RuntimeError('Batch is not verified on the live site')
     newdir = Path(newdir)
-    archive = newdir / '_published'
-    archive.mkdir(exist_ok=True)
+    archive = Path(archive_dir) if archive_dir else newdir / '_published'
+    archive.mkdir(parents=True, exist_ok=True)
     for item in batch['items']:
         source = newdir / safe_name(item['source'])
         if source.exists():

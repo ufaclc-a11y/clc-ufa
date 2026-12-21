@@ -31,7 +31,15 @@ import safe_photo_publisher as safe_publisher
 
 # ─── Пути ────────────────────────────────────────────────────────────────────
 ROOT         = os.path.dirname(os.path.abspath(__file__))
-NEWDIR       = os.path.join(ROOT, "NewPhoto")
+# Папки с фото. На рабочих компьютерах (Windows) это диск O:; на других системах
+# и в тестах — NewPhoto рядом со скриптом. Можно переопределить переменными
+# окружения CLC_NEW_PHOTOS_DIR и CLC_PUBLISHED_DIR.
+_O_NEW  = r"O:\Полезная информация\Новые фото\Неопубликованные"
+_O_DONE = r"O:\Полезная информация\Новые фото\Опубликованные"
+NEWDIR  = os.environ.get("CLC_NEW_PHOTOS_DIR") or (
+    _O_NEW if os.name == "nt" and os.path.isdir(os.path.dirname(_O_NEW)) else os.path.join(ROOT, "NewPhoto"))
+PUBLISHED_DIR = os.environ.get("CLC_PUBLISHED_DIR") or (
+    _O_DONE if NEWDIR == _O_NEW else None)       # None → NEWDIR/_published
 TAGS_FILE    = os.path.join(ROOT, "photo_tags.json")     # отсюда берём extra_cats (общие с тэггером)
 ASSIGN_FILE  = os.path.join(NEWDIR, ".assignments.json")
 EXTS         = (".jpg", ".jpeg", ".png", ".webp", ".jfif")
@@ -175,7 +183,7 @@ class PublishApp:
         self.lbl_file = tk.Label(top, text="", bg=BG2, fg="#666", font=("Consolas", 11))
         self.lbl_file.configure(wraplength=450, anchor="w", justify="left")
         self.lbl_file.grid(row=0, column=1, sticky="ew", padx=4)
-        self._flat_btn(top, "📁  Открыть папку NewPhoto", self.open_folder).grid(row=1, column=1, sticky="e", padx=8)
+        self._flat_btn(top, "📁  Открыть папку с новыми фото", self.open_folder).grid(row=1, column=1, sticky="e", padx=8)
         self._flat_btn(top, "🔄  Обновить список", self.refresh).grid(row=1, column=0, sticky="w", padx=16)
 
         main = tk.Frame(self.new_tab, bg=BG)
@@ -427,7 +435,7 @@ class PublishApp:
         self._update_progress()
         if not name:
             self.img_label.config(image="",
-                                  text="Папка NewPhoto пуста.\n\nПоложи фото и нажми «Обновить список».")
+                                  text="Папка с новыми фото пуста.\n\nПоложи фото и нажми «Обновить список».")
             self.lbl_file.config(text="")
             for var in self.check_vars.values():
                 var.set(False)
@@ -550,7 +558,7 @@ class PublishApp:
         msg = ("Продолжить сохранённую пачку? Новые фото пока не добавляются."
                if resuming else f"Опубликовать {len(ready)} фото на сайт?")
         if no_cat and not resuming:
-            msg += f"\n\n{no_cat} фото без категории будут пропущены (останутся в NewPhoto)."
+            msg += f"\n\n{no_cat} фото без категории будут пропущены (останутся в папке «Неопубликованные»)."
         msg += "\n\nФото уедут в портфолио, изменения запушатся и сайт пересоберётся."
         if not messagebox.askyesno("Публикация", msg):
             return
@@ -713,7 +721,7 @@ class PublishApp:
             messagebox.showerror("Публикация не подтверждена",
                 detail + "\n\nPush мог уже пройти. Оригиналы, разметка и квитанция сохранены. "
                 "Нажмите «Опубликовать» ещё раз: продолжится та же пачка без новых дублей. "
-                "Не удаляйте NewPhoto/.publisher.")
+                "Не удаляйте папку .publisher в папке с новыми фото.")
         self.root.after(0, failed)
 
     def _finish_ui(self, published, pushed):
@@ -722,7 +730,7 @@ class PublishApp:
             self._update_publish_btn()
             return
         try:
-            self.assign = safe_publisher.archive_batch(NEWDIR, published, load_assignments())
+            self.assign = safe_publisher.archive_batch(NEWDIR, published, load_assignments(), PUBLISHED_DIR)
         except Exception as error:
             self._publication_failed(str(error))
             return
@@ -730,9 +738,9 @@ class PublishApp:
         self.photos = scan_photos()
         self.idx = 0
         self._show_photo()
-        self._set_status("Готово: deploy и живые категории проверены; оригиналы в _published.", GREEN)
+        self._set_status("Готово: deploy и живые категории проверены; оригиналы перенесены в папку «Опубликованные».", GREEN)
         messagebox.showinfo("Опубликовано", "Успешный deploy и фото в категориях clc-ufa.ru проверены.\n"
-                           "Оригиналы сохранены в NewPhoto/_published.")
+                           "Оригиналы перенесены в папку «Опубликованные».")
 
 
     # ── Клавиши ──────────────────────────────────────────────────────────────
