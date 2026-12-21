@@ -1,6 +1,6 @@
 # Подключение дизайнера (Windows) — один раз, ~15 минут
 
-Нужно: Windows 10/11, учётная запись GitHub, приглашение в репозиторий `ufaclc-a11y/clc-ufa` с правом Write (его отправляет владелец, принять письмо на почте).
+Нужно: Windows 10/11 и логин/пароль основного аккаунта GitHub компании (выдаёт владелец; никому не пересылать и не записывать в файлы). Если на аккаунте включена двухфакторная защита, код подтверждает владелец при первом входе.
 
 ## 1. Установить программы
 Откройте PowerShell и выполните по очереди (или установите вручную с сайтов):
@@ -15,7 +15,7 @@ python -m pip install Pillow
 ```
 Проверка: `python -c "import tkinter; from PIL import Image, ImageTk; print('OK')"`, `git --version`, `node --version` (нужен Node 22 — при необходимости `winget install OpenJS.NodeJS --version 22...` или с nodejs.org).
 
-## 2. Настроить Git (своё имя и почту)
+## 2. Настроить Git (своё имя — чтобы в истории было видно, кто опубликовал)
 ```powershell
 git config --global user.name "Имя Фамилия"
 git config --global user.email "почта@example.com"
@@ -26,7 +26,7 @@ git config --global user.email "почта@example.com"
 cd D:\
 git clone https://github.com/ufaclc-a11y/clc-ufa.git CLC-photo
 ```
-При первом обращении откроется окно входа в GitHub — войдите своей учётной записью (токены в файлы не записывать).
+При первом обращении откроется окно входа в GitHub — войдите основным аккаунтом компании. Git Credential Manager запомнит вход на этом компьютере, повторно вводить не придётся.
 
 ## 4. Каждый день
 1. Положите новые фото в папку `D:\CLC-photo\NewPhoto`.
