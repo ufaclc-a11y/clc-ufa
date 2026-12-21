@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Раз в минуту. Три неудачи подряд — перезапуск сервиса и запись в журнал.
+set -uo pipefail
+state=/run/clc-ufa-health.fails
+if curl --fail --silent --max-time 10 --output /dev/null http://127.0.0.1:3000/; then
+  rm -f "$state"; exit 0
+fi
+n=$(( $(cat "$state" 2>/dev/null || echo 0) + 1 ))
+echo "$n" > "$state"
+logger -t clc-ufa-health "проверка не прошла ($n/3)"
+if [ "$n" -ge 3 ]; then
+  logger -t clc-ufa-health "перезапускаю clc-ufa.service"
+  systemctl restart clc-ufa.service
+  rm -f "$state"
+fi

@@ -1,0 +1,5 @@
+[Unit]
+Description=CLC-UFA health check
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/clc-ufa-healthcheck

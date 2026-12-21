@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Ежедневная копия конфигов и секретов (не кода: код в Git). Хранит 14 последних.
+set -euo pipefail
+dir=/var/backups/clc-ufa
+install -d -m 700 "$dir"
+umask 077
+tar -czf "$dir/config-$(date +%F).tar.gz" \
+  /etc/clc-ufa /etc/nginx /etc/letsencrypt \
+  /etc/systemd/system/clc-ufa.service /usr/local/sbin/clc-ufa-deploy \
+  /usr/local/sbin/clc-ufa-healthcheck 2>/dev/null
+ls -1t "$dir"/config-*.tar.gz | tail -n +15 | xargs -r rm -f

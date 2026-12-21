@@ -38,8 +38,14 @@ mkdir -p "$APP_DIR/.next/cache"
 chown -R "$APP_USER:$APP_GROUP" "$APP_DIR/.next"
 
 systemctl restart clc-ufa.service
+smoke() {
+  local p
+  for p in / /portfolio /shop /blog /services /contacts /sitemap.xml; do
+    curl --fail --silent --output /dev/null --max-time 20 "http://127.0.0.1:3000$p" || { echo "smoke: $p не отвечает" >&2; return 1; }
+  done
+}
 for _ in $(seq 1 15); do
-  if curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/; then
+  if smoke; then
     echo "Deploy OK"
     rm -rf .next.old
     exit 0

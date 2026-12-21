@@ -27,6 +27,10 @@ jobs:
         run: |
           python3 -W error::ResourceWarning -m unittest discover -s tests -p 'test_safe_publisher.py' -v
           python3 -W error::ResourceWarning -m unittest discover -s tests -p 'test_portfolio_manager.py' -v
+      - name: Ops scripts syntax and shellcheck
+        run: |
+          for f in ops/clc-ufa-deploy ops/clc-ufa-backup ops/clc-ufa-healthcheck; do bash -n "$f"; done
+          shellcheck -S warning ops/clc-ufa-deploy ops/clc-ufa-backup ops/clc-ufa-healthcheck
       - run: npm ci
       - name: Lint
         run: npm run lint

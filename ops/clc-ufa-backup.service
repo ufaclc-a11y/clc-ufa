@@ -1,0 +1,5 @@
+[Unit]
+Description=CLC-UFA config backup
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/clc-ufa-backup
