@@ -6670,5 +6670,17 @@
       "lazernaya-rezka": -111,
       "medali": -5
     }
+  },
+  "p-190d869b7a37.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "lazernaya-rezka": -114,
+      "uf-pechat": -69,
+      "breloki": -2
+    }
   }
 }

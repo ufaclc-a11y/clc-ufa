@@ -24,6 +24,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "bejdzhi-005.jpg"
   ],
   "breloki": [
+    "p-190d869b7a37.jpg",
     "p-004db8d5cdb6.jpg",
     "p-7cd85804ba70.jpg",
     "p-f57f50285071.jpg",
@@ -380,6 +381,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-190d869b7a37.jpg",
     "p-de4d6b7f4735.jpg",
     "p-737cc57d1fa5.jpg",
     "p-d775d35a0c19.jpg",
@@ -1110,6 +1112,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-5a67e3e4cc28.jpg"
   ],
   "uf-pechat": [
+    "p-190d869b7a37.jpg",
     "p-de4d6b7f4735.jpg",
     "p-79d60b4dbf47.jpg",
     "p-11b1b2cc54d4.jpg",
