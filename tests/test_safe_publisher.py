@@ -73,6 +73,30 @@ class BatchTests(unittest.TestCase):
         self.assertEqual((done / 'one.jpg').read_bytes(), b'original')
         self.assertFalse((self.new / '_published').exists())
 
+    def test_failed_exact_deploy_is_accepted_when_descendant_deploy_succeeded(self):
+        import json as _json
+        import safe_photo_publisher as core
+        sha, later = 'a' * 40, 'b' * 40
+        def runs(sha_, conclusion, rid):
+            return {'id': rid, 'head_sha': sha_, 'head_branch': 'main', 'event': 'push',
+                    'path': '.github/workflows/deploy.yml', 'status': 'completed', 'conclusion': conclusion}
+        def fake(url, deadline, limit):
+            if '/compare/' in url:
+                self.assertIn(sha + '...' + later, url)
+                return _json.dumps({'status': 'ahead'}).encode()
+            if 'head_sha=' in url:
+                return _json.dumps({'workflow_runs': [runs(sha, 'failure', 1)]}).encode()
+            return _json.dumps({'workflow_runs': [runs(later, 'success', 2)]}).encode()
+        with __import__("unittest.mock").mock.patch.object(core, 'http_bytes', side_effect=fake):
+            self.assertEqual(core.wait_for_deploy(sha, timeout=5)['id'], 2)
+        def fake_not_descendant(url, deadline, limit):
+            if '/compare/' in url:
+                return _json.dumps({'status': 'diverged'}).encode()
+            return fake(url, deadline, limit)
+        with __import__("unittest.mock").mock.patch.object(core, 'http_bytes', side_effect=fake_not_descendant):
+            with self.assertRaisesRegex(RuntimeError, 'did not succeed'):
+                core.wait_for_deploy(sha, timeout=5)
+
     def test_conversion_uses_frozen_original_with_source_extension(self):
         import safe_photo_publisher as core
         def convert(source, target):

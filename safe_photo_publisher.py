@@ -119,6 +119,28 @@ def _http_bytes_worker(url, deadline, limit):
         return b''.join(chunks)
 
 
+def successor_deploy(sha, api_base, deadline):
+    """Успешный push-deploy main, чей коммит — потомок sha (GitHub compare: ahead/identical)."""
+    try:
+        base = api_base.rstrip('/') + '/repos/ufaclc-a11y/clc-ufa/actions/workflows/deploy.yml/runs?'
+        data = json.loads(http_bytes(base + urlencode({'branch': 'main', 'event': 'push', 'status': 'success',
+                                                       'per_page': 30}), deadline, 2 * 1024 * 1024))
+        for run in sorted(data['workflow_runs'], key=lambda value: value['id']):
+            head = run.get('head_sha') or ''
+            if (run.get('head_branch') != 'main' or run.get('conclusion') != 'success'
+                    or run.get('path') != '.github/workflows/deploy.yml'
+                    or not re.fullmatch(r'[0-9a-f]{40}', head) or head == sha):
+                continue
+            compare = json.loads(http_bytes(
+                api_base.rstrip('/') + '/repos/ufaclc-a11y/clc-ufa/compare/' + sha + '...' + head,
+                deadline, 2 * 1024 * 1024))
+            if compare.get('status') in ('ahead', 'identical'):
+                return run
+    except Exception:
+        return None
+    return None
+
+
 def wait_for_deploy(sha, api_base='https://api.github.com', timeout=1200, poll=30):
     """GET public workflow-specific runs; exact push/main SHA, never another green run."""
     if not re.fullmatch(r'[0-9a-f]{40}', sha):
@@ -135,6 +157,11 @@ def wait_for_deploy(sha, api_base='https://api.github.com', timeout=1200, poll=3
             run = max(runs, key=lambda value: (value['id'], value.get('run_attempt', 1)))
             if run.get('status') == 'completed':
                 if run.get('conclusion') != 'success':
+                    # Упавший deploy мог быть починен следующим коммитом: тогда
+                    # успешный deploy потомка main уже содержит наш коммит.
+                    later = successor_deploy(sha, api_base, deadline)
+                    if later:
+                        return later
                     raise RuntimeError('Exact deploy workflow did not succeed: ' + str(run.get('conclusion')))
                 return run
         time.sleep(min(max(30, poll), max(0, deadline - time.monotonic())))
