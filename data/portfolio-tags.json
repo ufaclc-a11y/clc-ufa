@@ -6708,5 +6708,85 @@
       "organajzery": -4,
       "koroba-fanera": -16
     }
+  },
+  "p-54f7ebc9807d.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -123,
+      "gravirovka": -45,
+      "koroba-fanera": -23
+    }
+  },
+  "p-c13a31ea88d7.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -122,
+      "gravirovka": -44,
+      "koroba-fanera": -22
+    }
+  },
+  "p-47c815b8494e.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -121,
+      "gravirovka": -43,
+      "koroba-fanera": -21
+    }
+  },
+  "p-0da129adec28.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -120,
+      "koroba-fanera": -20
+    }
+  },
+  "p-facd79b8387b.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -119,
+      "gravirovka": -42,
+      "koroba-fanera": -19
+    }
+  },
+  "p-376c1f35b906.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -118,
+      "gravirovka": -41,
+      "koroba-fanera": -18
+    }
+  },
+  "p-09e2d40f69bc.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -117,
+      "koroba-fanera": -17
+    }
   }
 }
