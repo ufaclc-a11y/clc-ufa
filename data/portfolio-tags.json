@@ -6694,5 +6694,19 @@
       "gravirovka": -39,
       "breloki": -3
     }
+  },
+  "p-bff7ba5a10e1.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "organajzery",
+      "koroba-fanera"
+    ],
+    "order": {
+      "lazernaya-rezka": -116,
+      "gravirovka": -40,
+      "organajzery": -4,
+      "koroba-fanera": -16
+    }
   }
 }
