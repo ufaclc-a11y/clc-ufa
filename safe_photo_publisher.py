@@ -299,6 +299,28 @@ def sweep_stale_copies(max_age=24 * 3600):
     return removed
 
 
+def add_categories(source, wanted):
+    """Append new {id: label} rows to CATEGORY_META; return (source, {wanted id: site id})."""
+    meta = re.search(r'const CATEGORY_META\b[^=]*=\s*\[(.*?)\]', source, re.S)
+    if not meta:
+        raise ValueError('Cannot verify remote category metadata')
+    known = dict(re.findall(r"id:\s*'([a-z0-9-]+)'\s*,\s*label:\s*'([^']*)'", meta.group(1)))
+    by_label = {label.casefold(): cat for cat, label in known.items()}
+    resolved, rows = {}, ''
+    for cat, label in wanted.items():
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', cat) or not label or re.search(r"['\\\[\]\r\n]", label):
+            raise ValueError('Invalid new portfolio category: ' + cat)
+        resolved[cat] = cat if cat in known else by_label.get(label.casefold(), cat)
+        if resolved[cat] not in known:
+            rows += "  { id: '" + cat + "', label: '" + label + "' },\n"
+    if rows:
+        body = meta.group(1).rstrip()
+        if body and not body.endswith(','):
+            body += ','
+        source = source[:meta.start(1)] + body + '\n' + rows + source[meta.end(1):]
+    return source, resolved
+
+
 def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
     """Use an independent repository, not ROOT's index, commits or worktrees."""
     if not 1 <= attempts <= 3:
@@ -345,11 +367,23 @@ def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
                     raise RuntimeError('Accepted publication no longer on main; manual recovery required')
             manifest_path = work / 'data/portfolio-tags.json'
             remote_manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-            category_source = (work / 'data/portfolio.ts').read_text(encoding='utf-8')
+            category_path = work / 'data/portfolio.ts'
+            category_source = category_path.read_text(encoding='utf-8')
+            categories_added = False
+            if batch.get('new_categories'):
+                updated_source, resolved = add_categories(category_source, batch['new_categories'])
+                for item in batch['items']:
+                    item['categories'] = list(dict.fromkeys(resolved.get(c, c) for c in item['categories']))
+                categories_added = updated_source != category_source and not accepted
+                if categories_added:
+                    category_source = updated_source
+                    category_path.write_bytes(updated_source.encode('utf-8'))
             category_meta = re.search(r'const CATEGORY_META\b[^=]*=\s*\[(.*?)\]', category_source, re.S)
             if not category_meta:
                 raise ValueError('Cannot verify remote category metadata')
             known_categories = set(re.findall(r"id:\s*'([a-z0-9-]+)'", category_meta.group(1)))
+            # Product-page galleries (e.g. trafarety) have photos on main but no portfolio filter.
+            known_categories.update(c for meta in remote_manifest.values() for c in meta['categories'])
             import portfolio_manager as manager
             history_path = work / 'data/portfolio-history.json'
             history = manager.read_history(history_path)
@@ -405,6 +439,8 @@ def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
                 save_batch(newdir, batch)
                 return candidate
             paths += ['data/portfolio-tags.json', 'data/portfolio.generated.ts']
+            if categories_added:
+                paths.append('data/portfolio.ts')
             git(work, 'add', '--', *paths)
             if git(work, 'diff', '--cached', '--quiet', check=False).returncode == 0:
                 # No-op still needs this exact main's successful deploy and live checks.

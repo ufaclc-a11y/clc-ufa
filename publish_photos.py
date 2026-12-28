@@ -26,7 +26,7 @@ from PIL import Image, ImageTk, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from photo_tagger import CATEGORY_GROUPS          # тот же набор категорий, что в тэггере
-from portfolio_maps import categories_for, unmapped
+from portfolio_maps import categories_for, custom_categories, unmapped
 import safe_photo_publisher as safe_publisher
 
 # ─── Пути ────────────────────────────────────────────────────────────────────
@@ -371,9 +371,13 @@ class PublishApp:
             name = entry.get().strip(); group = gvar.get()
             if not name:
                 return
+            try:
+                name = next(iter(custom_categories([name]).values()))
+            except ValueError as error:
+                messagebox.showwarning("Название не подходит", str(error), parent=win); return
             existing = [c for _, cats in CATEGORY_GROUPS for c in cats]
             existing += [c for grp in self.extra.values() for c in grp]
-            if name in existing:
+            if name.casefold() in {c.casefold() for c in existing}:
                 messagebox.showwarning("Дубль", f'Категория «{name}» уже есть.', parent=win); return
             self.extra.setdefault(group, []).append(name)
             save_extra(self.extra)
@@ -554,11 +558,21 @@ class PublishApp:
             messagebox.showinfo("Нечего публиковать",
                                 "Сначала отметь хотя бы у одного фото категорию.")
             return
+        created = {}
+        if not resuming:
+            try:
+                for name in ready:
+                    created.update(self._new_categories(name, self.assign[name]))
+            except ValueError as error:
+                messagebox.showerror("Проверьте категории", str(error))
+                return
         no_cat = len(self.photos) - len(ready)
         msg = ("Продолжить сохранённую пачку? Новые фото пока не добавляются."
                if resuming else f"Опубликовать {len(ready)} фото на сайт?")
         if no_cat and not resuming:
             msg += f"\n\n{no_cat} фото без категории будут пропущены (останутся в папке «Неопубликованные»)."
+        if created:
+            msg += "\n\nСвои категории — если такого фильтра в портфолио ещё нет, он появится на сайте: " + ", ".join(created.values()) + "."
         msg += "\n\nФото уедут в портфолио, изменения запушатся и сайт пересоберётся."
         if not messagebox.askyesno("Публикация", msg):
             return
@@ -680,23 +694,37 @@ class PublishApp:
         except Exception as error:
             self._publication_failed(str(error))
 
+    def _new_categories(self, name, tags):
+        """Теги этого фото, которым нужен свой фильтр на сайте: {id: подпись}."""
+        bad = unmapped(tags)
+        if not bad:
+            return {}
+        offered = {c for _, cats in CATEGORY_GROUPS for c in cats}
+        offered.update(c for cats in self.extra.values() for c in cats)
+        gone = [t for t in bad if t not in offered]
+        if gone:  # галочку уже удалили — не создаём категорию по старой разметке
+            raise ValueError(f"{name}: теги без категории: {', '.join(gone)}. Исправьте разметку.")
+        return custom_categories(bad)
+
     def _publish_worker(self, ready):
         try:
             self._set_status("Готовлю или восстанавливаю выбранную пачку…", ORANGE)
-            selected = []
+            selected, created = [], {}
             pending = safe_publisher.load_batch(NEWDIR)
             if not pending or pending.get('complete'):
                 for name in ready:
                     tags = list(self.assign.get(name, []))
-                    bad = unmapped(tags)
-                    if bad:
-                        raise ValueError(f"{name}: теги без категории: {', '.join(bad)}. Исправьте разметку.")
-                    cats = categories_for(tags)
+                    own = self._new_categories(name, tags)
+                    created.update(own)
+                    cats = list(dict.fromkeys([*categories_for(tags), *own]))
                     if cats:
                         selected.append((name, cats, tags))
             batch = safe_publisher.prepare_batch(
                 NEWDIR, selected,
                 lambda src, dst: optimize_image(str(src), str(dst)), output_ext)
+            if created:
+                batch['new_categories'] = created
+                safe_publisher.save_batch(NEWDIR, batch)
             self._set_status("Отправляю выбранную пачку из чистой копии main…", ORANGE)
             sha = safe_publisher.publish_batch(ROOT, NEWDIR, batch, log=self._log)
             self._log(f"main принял SHA {sha}. Это ещё не подтверждение сайта.")

@@ -254,6 +254,44 @@ class GitTests(unittest.TestCase):
         result = subprocess.run(['git', *args], cwd=cwd, text=True, capture_output=True, check=True)
         return result.stdout.strip()
 
+    def test_new_category_becomes_site_filter_and_retry_is_idempotent(self):
+        import safe_photo_publisher as core
+        self.batch['items'][0]['categories'] = ['a', 'elochnye-igrushki']
+        self.batch['new_categories'] = {'elochnye-igrushki': 'Ёлочные игрушки'}
+        sha = core.publish_batch(self.repo, self.new, self.batch)
+        source = self.git(self.remote, 'show', 'main:data/portfolio.ts')
+        self.assertIn("{ id: 'a', label: 'A' },", source)
+        self.assertEqual(source.count("{ id: 'elochnye-igrushki', label: 'Ёлочные игрушки' }"), 1)
+        self.assertEqual(self.batch['expected_index']['categories']['elochnye-igrushki'],
+                         [self.batch['items'][0]['dest']])
+        self.assertEqual(core.publish_batch(self.repo, self.new, self.batch), sha)
+
+    def test_new_category_with_existing_label_reuses_site_category(self):
+        import safe_photo_publisher as core
+        self.batch['items'][0]['categories'] = ['other']
+        self.batch['new_categories'] = {'other': 'a'}
+        core.publish_batch(self.repo, self.new, self.batch)
+        self.assertEqual(self.batch['items'][0]['categories'], ['a'])
+        self.assertNotIn('other', self.git(self.remote, 'show', 'main:data/portfolio.ts'))
+
+    def test_every_checkbox_is_publishable(self):
+        import re
+        import portfolio_maps as maps
+        source = (Path(__file__).resolve().parents[1] / 'photo_tagger.py').read_text(encoding='utf-8')
+        block = source[source.index('CATEGORY_GROUPS = ['):source.index('ALL_CATS')]
+        tags = re.findall(r'^        "([^"]+)",', block, re.M) + re.findall(r'^            "([^"]+)",', block, re.M)
+        self.assertGreater(len(tags), 40)
+        self.assertEqual(maps.custom_categories(maps.unmapped(tags)), {'kopilki': 'Копилки'})
+        root = Path(__file__).resolve().parents[1]
+        site = set(re.findall(r"id: '([a-z0-9-]+)'", (root / 'data/portfolio.ts').read_text(encoding='utf-8')))
+        manifest = json.loads((root / 'data/portfolio-tags.json').read_text(encoding='utf-8'))
+        site.update(c for meta in manifest.values() for c in meta['categories'])
+        self.assertLessEqual(set(maps.categories_for(tags)), site)
+        self.assertEqual(maps.custom_categories(['Ёлочные  игрушки']), {'elochnye-igrushki': 'Ёлочные игрушки'})
+        for bad in ("Д'екор", '!!!', 'all', 'x' * 41, 'a]b'):
+            with self.assertRaises(ValueError):
+                maps.custom_categories([bad])
+
     def test_unknown_remote_category_never_pushes(self):
         import safe_photo_publisher as core
         before = self.git(self.remote, 'rev-parse', 'main')
@@ -725,6 +763,23 @@ class WorkerTests(unittest.TestCase):
         self.app._restore_checks = lambda: None
         self.app._on_check()
         self.assertEqual(self.app.assign, self.assign, 'busy worker allowed assignment edits')
+
+    def test_worker_creates_offered_category_but_not_deleted_one(self):
+        import portfolio_maps as maps
+        import safe_photo_publisher as core
+        self.namespace.update({'unmapped': maps.unmapped, 'custom_categories': maps.custom_categories,
+                               'categories_for': maps.categories_for, 'CATEGORY_GROUPS': []})
+        self.app.assign = {'one.jpg': ['Брелоки', 'Свадьба']}
+        self.app.extra = {}
+        with self.patch.object(core, 'publish_batch', side_effect=RuntimeError('stop')) as publish:
+            self.app._publish_worker(['one.jpg'])
+            publish.assert_not_called()
+            self.app.extra = {'g': ['Свадьба']}
+            self.app._publish_worker(['one.jpg'])
+            publish.assert_called_once()
+        batch = core.load_batch(self.new)
+        self.assertEqual(batch['new_categories'], {'svadba': 'Свадьба'})
+        self.assertEqual(batch['items'][0]['categories'], ['breloki', 'svadba'])
 
     def test_category_delete_does_not_change_assignments_during_worker(self):
         import ast

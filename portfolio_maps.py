@@ -5,6 +5,7 @@
 Категория в новой модели — это id из data/portfolio.ts CATEGORY_META; одно фото
 может входить в несколько категорий (см. data/portfolio-tags.json).
 """
+import re
 
 # Сервисные теги (лазер/печать/гравировка/фрезеровка)
 SERVICE_PREFIX = {
@@ -20,6 +21,8 @@ SERVICE_PREFIX = {
     "Гравировка на зажигалках": "zazhigalki", "Гравировка на изделиях": "gravirovka",
     "Гравировка на брелоках": "gravirovka", "Гравировка на кулонах": "kulony",
     "Гравировка на медалях": "gravirovka",
+    "Гравировка на кружках": "gravirovka", "Гравировка на ножах": "gravirovka",
+    "Фрезеровка акрила": "frezernaya-rezka",
     "Фрезеровка фанеры": "frezernaya-rezka", "Фрезеровка дерева": "frezernaya-rezka",
     "Фрезеровка МДФ": "frezernaya-rezka", "Фрезеровка ПВХ": "frezernaya-rezka",
     "Изготовление менажниц": "frezernaya-rezka",
@@ -38,6 +41,7 @@ PRODUCT_PREFIX = {
     "Шилдики из АБС пластика": "shildiki-abs", "Гравировка на часах": "gravirovka-chasy",
     "Акриловое клише": "akril-klishe",
     "Топперы": "toppery",
+    "Декор": "dekor",
 }
 
 ALL_PREFIX = {**SERVICE_PREFIX, **PRODUCT_PREFIX}
@@ -56,3 +60,21 @@ def categories_for(tags):
 def unmapped(tags):
     """Теги, не привязанные ни к одной категории (кроме служебных)."""
     return [t for t in tags if t not in ALL_PREFIX and t not in SKIP_TAGS]
+
+
+_TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя", (
+    "a b v g d e e zh z i j k l m n o p r s t u f kh ts ch sh shch  y  e yu ya").split(" ")))
+
+
+def custom_categories(tags):
+    """Новые категории сайта для тегов без готового соответствия: {id: подпись}."""
+    result = {}
+    for tag in tags:
+        label = " ".join(tag.split())
+        slug = "".join(_TRANSLIT.get(ch, ch) for ch in label.lower())
+        slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
+        if not slug or slug == "all" or len(label) > 40 or not re.fullmatch(r"[A-Za-zА-Яа-яЁё0-9 .,()/+«»—–-]+", label):
+            raise ValueError(f"Категория «{tag}»: используйте буквы, цифры и простые знаки, до 40 символов.")
+        if result.setdefault(slug, label) != label:
+            raise ValueError(f"Категории «{result[slug]}» и «{label}» получают одинаковый адрес на сайте.")
+    return result

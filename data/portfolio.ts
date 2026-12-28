@@ -22,7 +22,8 @@ export type PortfolioCategory = { id: string; label: string; count: number; sour
 // Добавить фото в существующую категорию → просто положить файл вида
 //   <id>-NNN.jpg  в public/images/portfolio — код подхватит автоматически.
 // Удалить фото → удалить файл. Категория без файлов скрывается сама.
-// Новая категория → добавить строку с её id и подписью ниже.
+// Новая категория → добавить строку с её id и подписью ниже. Категории, созданные
+// кнопкой «Добавить категорию» в утилите публикации, дописываются сюда автоматически.
 // ─────────────────────────────────────────────────────────────────────────────
 const CATEGORY_META: { id: string; label: string }[] = [
   { id: 'lazernaya-rezka',     label: 'Лазерная резка'      },
@@ -54,6 +55,7 @@ const CATEGORY_META: { id: string; label: string }[] = [
   { id: 'bejdzhi',             label: 'Бейджи'              },
   { id: 'zagotovki',           label: 'Заготовки'           },
   { id: 'klyuchnitsa',         label: 'Ключницы'            },
+  { id: 'dekor',               label: 'Декор'               },
 ]
 
 const caseLinks = portfolioCaseLinks()
