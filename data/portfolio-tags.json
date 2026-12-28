@@ -6788,5 +6788,149 @@
       "lazernaya-rezka": -117,
       "koroba-fanera": -17
     }
+  },
+  "p-1aac57da6873.jpg": {
+    "categories": [
+      "gravirovka"
+    ],
+    "order": {
+      "gravirovka": -47
+    }
+  },
+  "p-d183c87a362c.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "gravirovka": -46,
+      "lazernaya-rezka": -133,
+      "nagradnye-statuetki": -37
+    }
+  },
+  "p-980486728c67.jpg": {
+    "categories": [
+      "termosy"
+    ],
+    "order": {
+      "termosy": -3
+    }
+  },
+  "p-fe6d0a5242e6.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "zagotovki"
+    ],
+    "order": {
+      "lazernaya-rezka": -132,
+      "zagotovki": -8
+    }
+  },
+  "p-1421e5d38572.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "zagotovki",
+      "kheshtegi"
+    ],
+    "order": {
+      "lazernaya-rezka": -131,
+      "zagotovki": -7,
+      "kheshtegi": -7
+    }
+  },
+  "p-0ae10d136d6d.jpg": {
+    "categories": [
+      "termosy"
+    ],
+    "order": {
+      "termosy": -2
+    }
+  },
+  "p-8d25546a13e9.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -130,
+      "nagradnye-statuetki": -36,
+      "uf-pechat": -76
+    }
+  },
+  "p-6cac08690871.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -129,
+      "nagradnye-statuetki": -35,
+      "uf-pechat": -75
+    }
+  },
+  "p-b683b75f7f71.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -128,
+      "nagradnye-statuetki": -34,
+      "uf-pechat": -74
+    }
+  },
+  "p-2af840240313.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -127,
+      "nagradnye-statuetki": -33,
+      "uf-pechat": -73
+    }
+  },
+  "p-4543c1a0fdd5.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "lazernaya-rezka": -126,
+      "uf-pechat": -72,
+      "tejbl-tenty": -1
+    }
+  },
+  "p-282b5004d1d9.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "tablitchki",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "lazernaya-rezka": -125,
+      "uf-pechat": -71,
+      "tejbl-tenty": 0,
+      "tablitchki": -11
+    }
+  },
+  "p-82d37f3ff28f.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "lazernaya-rezka": -124,
+      "uf-pechat": -70,
+      "medali": -7
+    }
   }
 }
