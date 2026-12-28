@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import tempfile
 import subprocess
 import sys
@@ -258,6 +259,46 @@ def generate_index(work):
     return json.loads((Path(work) / 'public/portfolio-index.json').read_text(encoding='utf-8'))
 
 
+TEMP_PREFIX = 'clc-publish-'
+
+
+def remove_tree(path, attempts=3):
+    """Delete our Git copy. Git objects are read-only, which Windows refuses to unlink."""
+    for attempt in range(attempts):
+        for folder, _, files in os.walk(path):
+            for name in files:
+                item = os.path.join(folder, name)
+                try:
+                    if not os.path.islink(item):
+                        os.chmod(item, os.stat(item).st_mode | stat.S_IWRITE)
+                except OSError:
+                    pass  # rmtree below reports whatever really blocks deletion.
+        try:
+            shutil.rmtree(path)
+            return
+        except OSError:
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(0.5)  # Antivirus or a finishing git process may hold a file briefly.
+
+
+def sweep_stale_copies(max_age=24 * 3600):
+    """Remove copies left by earlier runs; recent ones may belong to a live publisher."""
+    removed = 0
+    try:
+        for item in Path(tempfile.gettempdir()).glob(TEMP_PREFIX + '*'):
+            try:
+                if item.is_symlink() or not item.is_dir() or time.time() - item.stat().st_mtime < max_age:
+                    continue
+                remove_tree(item, attempts=1)
+                removed += 1
+            except OSError:
+                continue
+    except OSError:
+        pass  # Housekeeping must never block a publication.
+    return removed
+
+
 def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
     """Use an independent repository, not ROOT's index, commits or worktrees."""
     if not 1 <= attempts <= 3:
@@ -277,10 +318,13 @@ def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
     # Дизайнерам не нужно настраивать Git: без личных данных коммитит служебный автор.
     identity.setdefault('user.name', 'CLC Photo Publisher')
     identity.setdefault('user.email', 'photos@clc-ufa.ru')
+    removed = sweep_stale_copies()
+    if removed:
+        log('Удалено старых временных копий: ' + str(removed))
     for attempt in range(attempts):
         log('Чистая копия свежего main, попытка ' + str(attempt + 1))
         # A cleanup failure must not mask durable successful-push evidence.
-        temporary = tempfile.mkdtemp(prefix='clc-publish-')
+        temporary = tempfile.mkdtemp(prefix=TEMP_PREFIX)
         try:
             work = Path(temporary)
             git(work, 'init')
@@ -380,7 +424,7 @@ def publish_batch(root, newdir, batch, attempts=3, log=lambda message: None):
             log('Push не подтверждён; сверяю свежий main, оригиналы остаются на месте.')
         finally:
             try:
-                shutil.rmtree(temporary)
+                remove_tree(temporary)
             except OSError as error:
                 log('Временную копию можно удалить вручную: ' + temporary + ' (' + str(error) + ')')
     raise RuntimeError('Push not confirmed after bounded retries; receipt and originals retained')

@@ -121,6 +121,47 @@ class BatchTests(unittest.TestCase):
             body = core.http_bytes('http://127.0.0.1:' + str(server.server_port) + '/', time.monotonic() + 20)
         self.assertEqual(body, b'ok')
 
+    def test_remove_tree_clears_read_only_git_objects(self):
+        import os
+        import stat
+        from unittest import mock
+        import safe_photo_publisher as core
+        work = Path(self.temp.name) / 'clc-publish-x'
+        obj = work / '.git' / 'objects' / 'ab'
+        obj.parent.mkdir(parents=True)
+        obj.write_bytes(b'x')
+        obj.chmod(0o444)
+        real = core.shutil.rmtree
+
+        def windows_rmtree(path):
+            for folder, _, files in os.walk(path):
+                for name in files:
+                    if not os.stat(os.path.join(folder, name)).st_mode & stat.S_IWRITE:
+                        raise PermissionError(13, 'WinError 5', name)
+            real(path)
+
+        with mock.patch.object(core.shutil, 'rmtree', side_effect=windows_rmtree):
+            with self.assertRaises(PermissionError):
+                core.shutil.rmtree(work)
+            core.remove_tree(work)
+        self.assertFalse(work.exists())
+
+    def test_sweep_removes_only_our_old_copies(self):
+        import os
+        import time
+        from unittest import mock
+        import safe_photo_publisher as core
+        base = Path(self.temp.name) / 'tmp'
+        for name in ('clc-publish-old', 'clc-publish-fresh', 'someone-else'):
+            (base / name).mkdir(parents=True)
+            (base / name / 'f').write_bytes(b'x')
+        old = time.time() - 2 * 24 * 3600
+        for name in ('clc-publish-old', 'someone-else'):
+            os.utime(base / name, (old, old))
+        with mock.patch.object(core.tempfile, 'gettempdir', return_value=str(base)):
+            self.assertEqual(core.sweep_stale_copies(), 1)
+        self.assertEqual(sorted(p.name for p in base.iterdir()), ['clc-publish-fresh', 'someone-else'])
+
     def test_conversion_uses_frozen_original_with_source_extension(self):
         import safe_photo_publisher as core
         def convert(source, target):
@@ -254,7 +295,7 @@ class GitTests(unittest.TestCase):
             self.assertEqual(core.load_batch(self.new)['pushed_sha'], sha)
             self.assertEqual(self.git(self.remote, 'rev-parse', 'main'), sha)
         finally:
-            for path in leftovers:
+            for path in set(leftovers):
                 real_cleanup(path)
 
     def test_semantic_noop_does_not_commit_json_formatting(self):
