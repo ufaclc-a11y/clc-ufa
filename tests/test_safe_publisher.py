@@ -97,6 +97,30 @@ class BatchTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'did not succeed'):
                 core.wait_for_deploy(sha, timeout=5)
 
+    def test_http_worker_starts_when_drive_rejects_path_resolution(self):
+        import threading
+        import time
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from unittest import mock
+        import safe_photo_publisher as core
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'ok')
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(('127.0.0.1', 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        with mock.patch.object(Path, 'resolve', side_effect=OSError(1005, 'volume not recognized')):
+            body = core.http_bytes('http://127.0.0.1:' + str(server.server_port) + '/', time.monotonic() + 20)
+        self.assertEqual(body, b'ok')
+
     def test_conversion_uses_frozen_original_with_source_extension(self):
         import safe_photo_publisher as core
         def convert(source, target):

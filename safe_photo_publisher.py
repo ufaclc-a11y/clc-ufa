@@ -59,8 +59,9 @@ def http_bytes(url, deadline, limit=32 * 1024 * 1024):
     if limit < 0:
         raise ValueError('HTTP response limit must be nonnegative')
     payload = json.dumps([url, deadline, limit]).encode('utf-8')
+    # abspath, not resolve(): some network drives reject final-path lookup (WinError 1005).
     with subprocess.Popen(
-            [sys.executable, '-I', str(Path(__file__).resolve()), '--http-worker'],
+            [sys.executable, '-I', os.path.abspath(__file__), '--http-worker'],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0) as worker:
         try:
