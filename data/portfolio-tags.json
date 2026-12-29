@@ -7998,5 +7998,13 @@
       "lazernaya-rezka": -200,
       "medalnitsa": 0
     }
+  },
+  "gravirovka-ruchki-001.jpg": {
+    "categories": [
+      "gravirovka-ruchki"
+    ],
+    "order": {
+      "gravirovka-ruchki": 1
+    }
   }
 }

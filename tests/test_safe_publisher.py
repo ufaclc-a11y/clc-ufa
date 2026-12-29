@@ -325,6 +325,9 @@ class GitTests(unittest.TestCase):
         self.assertLessEqual(site & set(maps.ALL_PREFIX.values()), set(maps.categories_for(tags)),
                              'site category has no checkbox in the publisher')
         self.assertLessEqual(set(maps.ALL_PREFIX), set(tags), 'known tag has no checkbox')
+        # Pens have their own site filter, like watches; they must not fall back to generic engraving.
+        self.assertEqual(maps.categories_for(['Гравировка на ручках']), ['gravirovka-ruchki'])
+        self.assertIn('gravirovka-ruchki', site)
         manifest = json.loads((root / 'data/portfolio-tags.json').read_text(encoding='utf-8'))
         site.update(c for meta in manifest.values() for c in meta['categories'])
         self.assertLessEqual(set(maps.categories_for(tags)), site)

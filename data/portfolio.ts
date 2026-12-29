@@ -30,6 +30,7 @@ const CATEGORY_META: { id: string; label: string }[] = [
   { id: 'koroba-fanera',       label: 'Коробки, ящики и шкатулки'     },
   { id: 'gravirovka',          label: 'Гравировка'          },
   { id: 'gravirovka-chasy',    label: 'Гравировка на часах' },
+  { id: 'gravirovka-ruchki',   label: 'Гравировка на ручках' },
   { id: 'zhetony',             label: 'Жетоны'              },
   { id: 'kulony',              label: 'Кулоны'              },
   { id: 'termosy',             label: 'Термосы'             },

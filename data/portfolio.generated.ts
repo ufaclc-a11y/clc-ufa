@@ -309,6 +309,9 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-chasy-001.jpg",
     "gravirovka-chasy-002.jpg"
   ],
+  "gravirovka-ruchki": [
+    "gravirovka-ruchki-001.jpg"
+  ],
   "kheshtegi": [
     "p-1421e5d38572.jpg",
     "p-0ed8c8380f43.jpg",

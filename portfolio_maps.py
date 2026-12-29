@@ -22,7 +22,7 @@ SERVICE_PREFIX = {
     "Гравировка на брелоках": "gravirovka", "Гравировка на кулонах": "kulony",
     "Гравировка на медалях": "gravirovka",
     "Гравировка на кружках": "gravirovka", "Гравировка на ножах": "gravirovka",
-    "Гравировка на ручках": "gravirovka", "Гравировка на алюминиевом композите": "gravirovka",
+    "Гравировка на ручках": "gravirovka-ruchki", "Гравировка на алюминиевом композите": "gravirovka",
     "Фрезеровка акрила": "frezernaya-rezka", "Фрезеровка алюминиевого композита": "frezernaya-rezka",
     "Фрезеровка фанеры": "frezernaya-rezka", "Фрезеровка дерева": "frezernaya-rezka",
     "Фрезеровка МДФ": "frezernaya-rezka", "Фрезеровка ПВХ": "frezernaya-rezka",
