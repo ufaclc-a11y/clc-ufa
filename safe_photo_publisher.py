@@ -565,13 +565,26 @@ def archive_batch(newdir, batch, assignments, archive_dir=None):
     newdir = Path(newdir)
     archive = Path(archive_dir) if archive_dir else newdir / '_published'
     archive.mkdir(parents=True, exist_ok=True)
+    raw_dir = newdir / '.publisher' / 'raw'
     for item in batch['items']:
         source = newdir / safe_name(item['source'])
+        original = source
+        if item.get('archive') and not (archive / safe_name(item['archive'])).is_file():
+            item.pop('archive')  # Someone tidied the archive; copy the original again.
         if source.exists():
             if source.is_symlink() or digest(source) != item['source_sha256']:
                 raise RuntimeError('Source changed before archival: ' + item['source'])
-        elif not item.get('archive') or not (archive / safe_name(item['archive'])).is_file():
-            raise RuntimeError('Source missing before archival: ' + item['source'])
+        elif not item.get('archive'):
+            # Moved/deleted by a person or another PC after a verified publication.
+            # An identical archived original or our frozen copy is equally good.
+            moved = archive / item['source']
+            if moved.is_file() and not moved.is_symlink() and digest(moved) == item['source_sha256']:
+                item['archive'] = moved.name
+                save_batch(newdir, batch)
+                continue
+            original = raw_dir / safe_name(item['raw'])
+            if not original.is_file() or digest(original) != item['source_sha256']:
+                raise RuntimeError('Source missing before archival: ' + item['source'])
         if item.get('archive'):
             if digest(archive / safe_name(item['archive'])) != item['source_sha256']:
                 raise RuntimeError('Archive changed: ' + item['source'])
@@ -583,7 +596,7 @@ def archive_batch(newdir, batch, assignments, archive_dir=None):
             count += 1
         # Exclusive creation: never overwrite another original.
         with target.open('xb') as stream:
-            stream.write(source.read_bytes())
+            stream.write(original.read_bytes())
             stream.flush()
             os.fsync(stream.fileno())
         if digest(target) != item['source_sha256']:

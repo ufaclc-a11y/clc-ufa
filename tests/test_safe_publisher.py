@@ -61,6 +61,41 @@ class BatchTests(unittest.TestCase):
         self.assertFalse((self.new / 'one.jpg').exists())
         self.assertEqual((self.new / '_published' / 'one.jpg').read_bytes(), b'original')
 
+    def test_missing_source_is_archived_from_verified_copy(self):
+        import safe_photo_publisher as core
+        done = Path(self.temp.name) / 'done'
+
+        def fresh():
+            (self.new / 'one.jpg').write_bytes(b'original')
+            batch = core.prepare_batch(self.new, [('one.jpg', ['a'], ['tag'])],
+                                       lambda src, dst: dst.write_bytes(src.read_bytes()), lambda src: '.jpg')
+            batch['verified'] = True
+            (self.new / 'one.jpg').unlink()
+            return batch
+
+        # Deleted by a person: the frozen copy becomes the archived original.
+        batch = fresh()
+        updated = core.archive_batch(self.new, batch, self.assign, done)
+        self.assertEqual((done / 'one.jpg').read_bytes(), b'original')
+        self.assertNotIn('one.jpg', updated)
+        self.assertTrue(core.load_batch(self.new)['complete'])
+        # Already moved there by hand or another PC: no duplicate.
+        core.archive_batch(self.new, fresh(), self.assign, done)
+        self.assertEqual([p.name for p in done.iterdir()], ['one.jpg'])
+        # Recorded archive was tidied away: restore it.
+        batch = fresh()
+        batch['items'][0]['archive'] = 'gone.jpg'
+        (done / 'one.jpg').unlink()
+        core.archive_batch(self.new, batch, self.assign, done)
+        self.assertEqual((done / 'one.jpg').read_bytes(), b'original')
+        # No trustworthy copy anywhere: still fail closed.
+        batch = fresh()
+        (done / 'one.jpg').unlink()
+        (self.new / '.publisher/raw' / batch['items'][0]['raw']).write_bytes(b'damaged')
+        with self.assertRaisesRegex(RuntimeError, 'missing'):
+            core.archive_batch(self.new, batch, self.assign, done)
+        self.assertFalse(core.load_batch(self.new)['complete'])
+
     def test_archive_moves_originals_to_external_published_folder(self):
         import safe_photo_publisher as core
         batch = core.prepare_batch(self.new, [('one.jpg', ['a'], ['tag'])],
