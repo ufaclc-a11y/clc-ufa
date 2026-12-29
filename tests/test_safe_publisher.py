@@ -318,7 +318,13 @@ class GitTests(unittest.TestCase):
         self.assertGreater(len(tags), 40)
         self.assertEqual(maps.custom_categories(maps.unmapped(tags)), {'kopilki': 'Копилки'})
         root = Path(__file__).resolve().parents[1]
-        site = set(re.findall(r"id: '([a-z0-9-]+)'", (root / 'data/portfolio.ts').read_text(encoding='utf-8')))
+        rows = (root / 'data/portfolio.ts').read_text(encoding='utf-8')
+        rows = rows[rows.index('const CATEGORY_META'):rows.index('const caseLinks')]
+        site = set(re.findall(r"id: '([a-z0-9-]+)'", rows))
+        # Categories the publisher created on the site itself live in photo_tags.json, not here.
+        self.assertLessEqual(site & set(maps.ALL_PREFIX.values()), set(maps.categories_for(tags)),
+                             'site category has no checkbox in the publisher')
+        self.assertLessEqual(set(maps.ALL_PREFIX), set(tags), 'known tag has no checkbox')
         manifest = json.loads((root / 'data/portfolio-tags.json').read_text(encoding='utf-8'))
         site.update(c for meta in manifest.values() for c in meta['categories'])
         self.assertLessEqual(set(maps.categories_for(tags)), site)

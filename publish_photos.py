@@ -322,7 +322,7 @@ class PublishApp:
             self._restore_checks()
 
         def render_group(parent, group_name, cats):
-            extra_set = set(self.extra.get(group_name, []))
+            extra_set = set(self.extra.get(group_name, [])) - BASE_CATS  # штатные уже есть в своём разделе
             combined = list(dict.fromkeys(cats + list(extra_set)))
             if group_name != "Служебные":
                 combined = sorted(combined, key=lambda s: s.lower())
