@@ -57,6 +57,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "chasy-008.jpg"
   ],
   "dekor": [
+    "p-ba7f0073f287.jpg",
     "p-4e9ede024b64.jpg",
     "p-451cf2614b47.jpg",
     "p-38b4edcbe295.jpg",
@@ -75,6 +76,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-e6affb361232.jpg"
   ],
   "frezernaya-rezka": [
+    "p-09fa7b71d655.jpg",
     "p-6d0399e1580b.jpg",
     "p-4e9ede024b64.jpg",
     "p-31c98a1d5144.jpg",
@@ -442,6 +444,17 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-e9baf637ffb5.jpg",
+    "p-a80acffaa2d5.jpg",
+    "p-1c1b9549de41.jpg",
+    "p-637bd41f6828.jpg",
+    "p-f11a397c4936.jpg",
+    "p-7dd067c0bad8.jpg",
+    "p-af2c884602a4.jpg",
+    "p-f1747873a259.jpg",
+    "p-e736eb6e2357.jpg",
+    "p-a359d3ac39ab.jpg",
+    "p-ba7f0073f287.jpg",
     "p-a99aacf16820.jpg",
     "p-a767179dadb5.jpg",
     "p-4107324a9d6b.jpg",
@@ -987,6 +1000,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-384.jpg"
   ],
   "medali": [
+    "p-e736eb6e2357.jpg",
+    "p-a359d3ac39ab.jpg",
     "p-a99aacf16820.jpg",
     "p-a767179dadb5.jpg",
     "p-4107324a9d6b.jpg",
@@ -1037,6 +1052,15 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-350.jpg"
   ],
   "nagradnye-statuetki": [
+    "p-e9baf637ffb5.jpg",
+    "p-a80acffaa2d5.jpg",
+    "p-1c1b9549de41.jpg",
+    "p-637bd41f6828.jpg",
+    "p-f11a397c4936.jpg",
+    "p-7dd067c0bad8.jpg",
+    "p-af2c884602a4.jpg",
+    "p-f1747873a259.jpg",
+    "p-ba7f0073f287.jpg",
     "p-050a1d43117c.jpg",
     "p-85cecfc8c8c8.jpg",
     "p-dd8bc3f3bd6c.jpg",
@@ -1196,6 +1220,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "shildiki-abs-002.jpg"
   ],
   "tablitchki": [
+    "p-09fa7b71d655.jpg",
     "p-31c98a1d5144.jpg",
     "p-6ee9af70420d.jpg",
     "p-38b4edcbe295.jpg",
@@ -1244,6 +1269,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-075.jpg"
   ],
   "termosy": [
+    "p-1876bdaf750a.jpg",
     "p-78d6cf7c01aa.jpg",
     "p-0a427c82c19e.jpg",
     "p-980486728c67.jpg",
@@ -1265,6 +1291,19 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-5a67e3e4cc28.jpg"
   ],
   "uf-pechat": [
+    "p-e9baf637ffb5.jpg",
+    "p-a80acffaa2d5.jpg",
+    "p-1c1b9549de41.jpg",
+    "p-637bd41f6828.jpg",
+    "p-f11a397c4936.jpg",
+    "p-7dd067c0bad8.jpg",
+    "p-af2c884602a4.jpg",
+    "p-f1747873a259.jpg",
+    "p-09fa7b71d655.jpg",
+    "p-f16aa09c3fb2.jpg",
+    "p-e736eb6e2357.jpg",
+    "p-a359d3ac39ab.jpg",
+    "p-ba7f0073f287.jpg",
     "p-a99aacf16820.jpg",
     "p-a767179dadb5.jpg",
     "p-4107324a9d6b.jpg",
