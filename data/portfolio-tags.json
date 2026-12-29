@@ -6976,5 +6976,75 @@
       "dekor": -1,
       "zagotovki": -9
     }
+  },
+  "p-0eb53a6d66e2.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -140,
+      "uf-pechat": -83,
+      "nagradnye-statuetki": -40
+    }
+  },
+  "p-c797e5dddb5f.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -139,
+      "uf-pechat": -82,
+      "nagradnye-statuetki": -39
+    }
+  },
+  "p-202bfc3300e0.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "frezernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "lazernaya-rezka": -138,
+      "uf-pechat": -81,
+      "frezernaya-rezka": -23,
+      "dekor": -2
+    }
+  },
+  "p-096a7391e6ad.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -137,
+      "uf-pechat": -80,
+      "nagradnye-statuetki": -38
+    }
+  },
+  "p-780fb1a8f3a2.jpg": {
+    "categories": [
+      "gravirovka"
+    ],
+    "order": {
+      "gravirovka": -48
+    }
+  },
+  "p-135e5c878f68.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "lazernaya-rezka": -136,
+      "uf-pechat": -79,
+      "medali": -9
+    }
   }
 }
