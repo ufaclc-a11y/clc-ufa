@@ -364,6 +364,8 @@ class GuiOperationTests(unittest.TestCase):
         self.app.photos = ['one.jpg']
         self.app.idx = 0
         self.app.assign = {'one.jpg': ['old unknown', 'known']}
+        import safe_photo_publisher as core
+        core.atomic_json(self.new / '.assignments.json', self.app.assign)
         self.app.check_vars = {'known': None, 'new': None}
         self.app._selected = lambda: ['new']
         self.app._update_selected = lambda: None

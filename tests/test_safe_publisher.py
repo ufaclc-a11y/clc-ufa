@@ -799,6 +799,30 @@ class WorkerTests(unittest.TestCase):
         self.app._on_check()
         self.assertEqual(self.app.assign, self.assign, 'busy worker allowed assignment edits')
 
+    def test_skipped_photos_are_not_counted_as_ready(self):
+        import portfolio_maps as maps
+        self.namespace['SKIP_TAGS'] = maps.SKIP_TAGS
+        self.app.photos = ['a.jpg', 'b.jpg', 'c.jpg']
+        self.app.assign = {'a.jpg': ['Брелоки'], 'b.jpg': ['Пропустить (не в тему)'], 'gone.jpg': ['Брелоки']}
+        self.assertEqual(self.app._ready(), ['a.jpg'])
+
+    def test_refresh_and_checkbox_keep_marks_made_on_another_computer(self):
+        import safe_photo_publisher as core
+        shared = self.new / '.assignments.json'
+        self.app.busy = False
+        self.app.photos, self.app.idx, self.app.assign = ['one.jpg'], 0, {'one.jpg': ['old']}
+        core.atomic_json(shared, {'other.jpg': ['Медали']})
+        self.app.refresh()
+        self.assertEqual(self.app.assign, {'other.jpg': ['Медали']})
+        core.atomic_json(shared, {'other.jpg': ['Медали'], 'third.jpg': ['Часы']})
+        self.app._selected = lambda: ['Брелоки']
+        self.app._current = lambda: 'one.jpg'
+        self.app.check_vars = {'Брелоки': None}
+        self.app._update_selected = self.app._update_progress = self.app._update_publish_btn = lambda: None
+        self.app._on_check()
+        self.assertEqual(json.loads(shared.read_text(encoding='utf-8')),
+                         {'other.jpg': ['Медали'], 'third.jpg': ['Часы'], 'one.jpg': ['Брелоки']})
+
     def test_worker_creates_offered_category_but_not_deleted_one(self):
         import portfolio_maps as maps
         import safe_photo_publisher as core

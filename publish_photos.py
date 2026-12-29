@@ -26,7 +26,7 @@ from PIL import Image, ImageTk, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from photo_tagger import CATEGORY_GROUPS          # тот же набор категорий, что в тэггере
-from portfolio_maps import categories_for, custom_categories, unmapped
+from portfolio_maps import SKIP_TAGS, categories_for, custom_categories, unmapped
 import safe_photo_publisher as safe_publisher
 
 # ─── Пути ────────────────────────────────────────────────────────────────────
@@ -407,6 +407,8 @@ class PublishApp:
             return
         name = self._current()
         if name:
+            # Папка общая: меняем только своё фото, не затирая чужую свежую разметку.
+            self.assign = load_assignments()
             # Unknown legacy tags are not rendered as checkboxes, but remain
             # recoverable input. Never silently drop them when editing known tags.
             sel = self._selected() + [tag for tag in self.assign.get(name, []) if tag not in self.check_vars]
@@ -429,10 +431,13 @@ class PublishApp:
 
     def _update_progress(self):
         total = len(self.photos)
-        done = sum(1 for f in self.photos if self.assign.get(f))
+        done = len(self._ready())
+        skipped = sum(1 for f in self.photos if self.assign.get(f)) - done
         cur = self.idx + 1 if total else 0
         self.lbl_progress.config(
-            text=f"  {cur} / {total}   •   размечено: {done}   •   без категории: {total - done}")
+            text=f"  {cur} / {total}   •   к публикации: {done}"
+                 + (f"   •   пропущено: {skipped}" if skipped else "")
+                 + f"   •   без категории: {total - done - skipped}")
 
     def _show_photo(self):
         name = self._current()
@@ -491,7 +496,7 @@ class PublishApp:
             label = '⏳  ПОВТОРИТЬ ИЗМЕНЕНИЕ / ВОССТАНОВЛЕНИЕ' if pending.get('kind') == 'edit' else '⏳  ПОВТОРИТЬ ПРОВЕРКУ / ПУБЛИКАЦИЮ ПАЧКИ'
             self.btn_publish.config(state='normal', text=label)
             return
-        n = sum(1 for f in self.photos if self.assign.get(f))
+        n = len(self._ready())
         if n:
             self.btn_publish.config(state="normal", text=f"🚀  ОПУБЛИКОВАТЬ НА САЙТ  ({n})")
         else:
@@ -513,9 +518,14 @@ class PublishApp:
     def skip_photo(self):
         self.next_photo()
 
+    def _ready(self):
+        """Фото к публикации: есть хотя бы один тег, кроме «Пропустить (не в тему)»."""
+        return [f for f in self.photos if any(t not in SKIP_TAGS for t in self.assign.get(f, []))]
+
     def refresh(self):
         if self.busy:
             return
+        self.assign = load_assignments()  # папка общая: разметку мог изменить другой компьютер
         self.photos = scan_photos()
         self.idx = min(self.idx, max(0, len(self.photos) - 1))
         self._show_photo()
@@ -553,7 +563,7 @@ class PublishApp:
                 self._update_publish_btn()
                 threading.Thread(target=self._operation_worker, args=(pending,), daemon=True).start()
             return
-        ready = [f for f in self.photos if self.assign.get(f)]
+        ready = self._ready()
         if not ready and not resuming:
             messagebox.showinfo("Нечего публиковать",
                                 "Сначала отметь хотя бы у одного фото категорию.")
@@ -566,9 +576,13 @@ class PublishApp:
             except ValueError as error:
                 messagebox.showerror("Проверьте категории", str(error))
                 return
-        no_cat = len(self.photos) - len(ready)
+        no_cat = sum(1 for f in self.photos if not self.assign.get(f))
+        skipped = len(self.photos) - len(ready) - no_cat
         msg = ("Продолжить сохранённую пачку? Новые фото пока не добавляются."
-               if resuming else f"Опубликовать {len(ready)} фото на сайт?")
+               if resuming else f"Опубликовать {len(ready)} фото на сайт?\n\n" + "\n".join(ready[:12])
+               + (f"\n…и ещё {len(ready) - 12}" if len(ready) > 12 else ""))
+        if skipped and not resuming:
+            msg += f"\n\n{skipped} фото с отметкой «Пропустить (не в тему)» не публикуются."
         if no_cat and not resuming:
             msg += f"\n\n{no_cat} фото без категории будут пропущены (останутся в папке «Неопубликованные»)."
         if created:
