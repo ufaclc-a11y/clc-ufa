@@ -24,6 +24,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "bejdzhi-005.jpg"
   ],
   "breloki": [
+    "p-e65f4e503584.jpg",
     "p-6acb58d75eb4.jpg",
     "p-190d869b7a37.jpg",
     "p-004db8d5cdb6.jpg",
@@ -53,11 +54,20 @@ export const portfolioFiles: Record<string, string[]> = {
     "chasy-008.jpg"
   ],
   "dekor": [
+    "p-e910627006fc.jpg",
+    "p-90fad76cf73d.jpg",
+    "p-b0727aa8498b.jpg",
+    "p-e8b0de54722d.jpg",
+    "p-a244c135e524.jpg",
+    "p-314d6d09b16d.jpg",
+    "p-26513147b981.jpg",
     "p-202bfc3300e0.jpg",
     "p-876a5fecb0e5.jpg",
     "p-e6affb361232.jpg"
   ],
   "frezernaya-rezka": [
+    "p-e910627006fc.jpg",
+    "p-90fad76cf73d.jpg",
     "p-202bfc3300e0.jpg",
     "p-e6affb361232.jpg",
     "p-79d60b4dbf47.jpg",
@@ -408,6 +418,14 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-b0727aa8498b.jpg",
+    "p-e8b0de54722d.jpg",
+    "p-a244c135e524.jpg",
+    "p-314d6d09b16d.jpg",
+    "p-26513147b981.jpg",
+    "p-e65f4e503584.jpg",
+    "p-72b5c70867d8.jpg",
+    "p-9eef59c03855.jpg",
     "p-0eb53a6d66e2.jpg",
     "p-c797e5dddb5f.jpg",
     "p-202bfc3300e0.jpg",
@@ -925,6 +943,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-384.jpg"
   ],
   "medali": [
+    "p-9eef59c03855.jpg",
     "p-135e5c878f68.jpg",
     "p-684bd4df656f.jpg",
     "p-82d37f3ff28f.jpg",
@@ -969,6 +988,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-350.jpg"
   ],
   "nagradnye-statuetki": [
+    "p-26513147b981.jpg",
     "p-0eb53a6d66e2.jpg",
     "p-c797e5dddb5f.jpg",
     "p-096a7391e6ad.jpg",
@@ -1120,6 +1140,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "shildiki-abs-002.jpg"
   ],
   "tablitchki": [
+    "p-72b5c70867d8.jpg",
     "p-282b5004d1d9.jpg",
     "p-79d60b4dbf47.jpg",
     "p-e02c0de6bea8.jpg",
@@ -1154,6 +1175,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-375.jpg"
   ],
   "tejbl-tenty": [
+    "p-72b5c70867d8.jpg",
     "p-4543c1a0fdd5.jpg",
     "p-282b5004d1d9.jpg",
     "tablitchki-006.jpg",
@@ -1183,6 +1205,11 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-5a67e3e4cc28.jpg"
   ],
   "uf-pechat": [
+    "p-e910627006fc.jpg",
+    "p-26513147b981.jpg",
+    "p-e65f4e503584.jpg",
+    "p-72b5c70867d8.jpg",
+    "p-9eef59c03855.jpg",
     "p-0eb53a6d66e2.jpg",
     "p-c797e5dddb5f.jpg",
     "p-202bfc3300e0.jpg",

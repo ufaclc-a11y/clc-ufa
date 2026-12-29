@@ -7046,5 +7046,119 @@
       "uf-pechat": -79,
       "medali": -9
     }
+  },
+  "p-e910627006fc.jpg": {
+    "categories": [
+      "uf-pechat",
+      "frezernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "uf-pechat": -88,
+      "frezernaya-rezka": -25,
+      "dekor": -9
+    }
+  },
+  "p-90fad76cf73d.jpg": {
+    "categories": [
+      "frezernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "frezernaya-rezka": -24,
+      "dekor": -8
+    }
+  },
+  "p-b0727aa8498b.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -7,
+      "lazernaya-rezka": -148
+    }
+  },
+  "p-e8b0de54722d.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -6,
+      "lazernaya-rezka": -147
+    }
+  },
+  "p-a244c135e524.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -5,
+      "lazernaya-rezka": -146
+    }
+  },
+  "p-314d6d09b16d.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -4,
+      "lazernaya-rezka": -145
+    }
+  },
+  "p-26513147b981.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "dekor",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "uf-pechat": -87,
+      "dekor": -3,
+      "lazernaya-rezka": -144,
+      "nagradnye-statuetki": -41
+    }
+  },
+  "p-e65f4e503584.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "uf-pechat": -86,
+      "lazernaya-rezka": -143,
+      "breloki": -4
+    }
+  },
+  "p-72b5c70867d8.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "tablitchki",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "uf-pechat": -85,
+      "lazernaya-rezka": -142,
+      "tablitchki": -12,
+      "tejbl-tenty": -2
+    }
+  },
+  "p-9eef59c03855.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "uf-pechat": -84,
+      "lazernaya-rezka": -141,
+      "medali": -10
+    }
   }
 }
