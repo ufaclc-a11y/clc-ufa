@@ -4,6 +4,7 @@ import Link              from 'next/link'
 import { notFound }      from 'next/navigation'
 import { portfolioCategories, portfolioItems, firstPhoto } from '@/data/portfolio'
 import { Breadcrumbs }   from '@/components/Breadcrumbs'
+import { PhotoCategories } from '@/components/PhotoCategories'
 import { CTASection }    from '@/components/CTASection'
 import { business }      from '@/data/contacts'
 
@@ -167,6 +168,7 @@ export default async function PortfolioCategoryPage({ params }: Props) {
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                <PhotoCategories labels={item.categoryLabels} />
               </div>
             ))}
           </div>

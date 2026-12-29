@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import Link  from 'next/link'
+import { PhotoCategories } from '@/components/PhotoCategories'
 import { portfolioItems, portfolioCategories, type PortfolioItem } from '@/data/portfolio'
 
 const PAGE = 24
@@ -193,9 +194,7 @@ function PortfolioCard({ item, priority, onClick }: { item: PortfolioItem; prior
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0zm-6-3v6m-3-3h6" />
         </svg>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 p-3 text-left">
-        <p className="text-white text-sm font-semibold leading-snug">{item.title}</p>
-      </div>
+      <PhotoCategories labels={item.categoryLabels} />
     </button>
     {item.case && (
       <Link

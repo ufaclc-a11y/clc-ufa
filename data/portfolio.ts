@@ -5,6 +5,8 @@ export type PortfolioItem = {
   id:       string
   title:    string
   category: string
+  /** Подписи всех категорий фото: от короткой к длинной, при равной длине — по алфавиту. */
+  categoryLabels: string[]
   tags:     string[]
   image:    string
   alt:      string
@@ -61,12 +63,20 @@ const CATEGORY_META: { id: string; label: string }[] = [
 
 const caseLinks = portfolioCaseLinks()
 
+// Файл → подписи всех его категорий. Категории без строки в CATEGORY_META на сайте не показываются.
+const labelsByFile = new Map<string, string[]>()
+for (const { id, label } of CATEGORY_META) {
+  for (const file of portfolioFiles[id] ?? []) labelsByFile.set(file, [...(labelsByFile.get(file) ?? []), label])
+}
+for (const labels of labelsByFile.values()) labels.sort((a, b) => a.length - b.length || a.localeCompare(b, 'ru'))
+
 function makeItems(id: string, label: string): PortfolioItem[] {
   const files = portfolioFiles[id] ?? []
   return files.map((file, i) => ({
     id:       file.replace(/\.[^.]+$/, ''),
     title:    label,
     category: id,
+    categoryLabels: labelsByFile.get(file) ?? [label],
     tags:     [],
     image:    `/images/portfolio/${file}`,
     alt:      `${label} — пример ${i + 1}`,
