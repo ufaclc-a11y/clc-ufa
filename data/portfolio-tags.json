@@ -7160,5 +7160,155 @@
       "lazernaya-rezka": -141,
       "medali": -10
     }
+  },
+  "p-5c4af3e3e657.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "lazernaya-rezka": -159,
+      "uf-pechat": -92,
+      "medali": -11
+    }
+  },
+  "p-430f46227bdd.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "bejdzhi"
+    ],
+    "order": {
+      "lazernaya-rezka": -158,
+      "gravirovka": -54,
+      "bejdzhi": -4
+    }
+  },
+  "p-d30de5901c5c.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "lazernaya-rezka": -157,
+      "uf-pechat": -91,
+      "breloki": -6
+    }
+  },
+  "p-451cf2614b47.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "lazernaya-rezka": -156,
+      "dekor": -14
+    }
+  },
+  "p-2962f60d93b6.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "lazernaya-rezka": -155,
+      "uf-pechat": -90,
+      "breloki": -5
+    }
+  },
+  "p-38b4edcbe295.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "dekor",
+      "tablitchki"
+    ],
+    "order": {
+      "lazernaya-rezka": -154,
+      "gravirovka": -53,
+      "dekor": -13,
+      "tablitchki": -13
+    }
+  },
+  "p-4108e9b1cffc.jpg": {
+    "categories": [
+      "kulony"
+    ],
+    "order": {
+      "kulony": -1
+    }
+  },
+  "p-2be0e0c63807.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "dekor"
+    ],
+    "order": {
+      "lazernaya-rezka": -153,
+      "uf-pechat": -89,
+      "dekor": -12
+    }
+  },
+  "p-a51611203eba.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "dekor"
+    ],
+    "order": {
+      "lazernaya-rezka": -152,
+      "gravirovka": -52,
+      "dekor": -11
+    }
+  },
+  "p-78d6cf7c01aa.jpg": {
+    "categories": [
+      "termosy"
+    ],
+    "order": {
+      "termosy": -5
+    }
+  },
+  "p-897bd7d78d38.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "nomerki-garderob"
+    ],
+    "order": {
+      "lazernaya-rezka": -151,
+      "gravirovka": -51,
+      "nomerki-garderob": -1
+    }
+  },
+  "p-c3d7786f4f10.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "dekor",
+      "zagotovki"
+    ],
+    "order": {
+      "lazernaya-rezka": -150,
+      "gravirovka": -50,
+      "dekor": -10,
+      "zagotovki": -10
+    }
+  },
+  "p-6193c967865a.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "nomerki-garderob"
+    ],
+    "order": {
+      "lazernaya-rezka": -149,
+      "gravirovka": -49,
+      "nomerki-garderob": 0
+    }
   }
 }
