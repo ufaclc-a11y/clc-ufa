@@ -84,6 +84,12 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-e6affb361232.jpg"
   ],
   "frezernaya-rezka": [
+    "p-01940a48fb84.jpg",
+    "p-9432b7846035.jpg",
+    "p-9a31b6fbcc0e.jpg",
+    "p-4f446ada46ec.jpg",
+    "p-2df78ae9fdad.jpg",
+    "p-a96b100cf343.jpg",
     "p-09fa7b71d655.jpg",
     "p-6d0399e1580b.jpg",
     "p-4e9ede024b64.jpg",
@@ -167,6 +173,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "frezernaya-rezka-050.jpg"
   ],
   "gravirovka": [
+    "p-2df78ae9fdad.jpg",
+    "p-a96b100cf343.jpg",
     "p-1481d07b49a1.jpg",
     "p-b9cea567ea1b.jpg",
     "p-19d9f9230472.jpg",
@@ -458,6 +466,12 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-01940a48fb84.jpg",
+    "p-9432b7846035.jpg",
+    "p-e1e4fb8c89b4.jpg",
+    "p-9a31b6fbcc0e.jpg",
+    "p-fda7f46f9fd9.jpg",
+    "p-4f446ada46ec.jpg",
     "p-8a6e9edf25eb.jpg",
     "p-a84c40a406c6.jpg",
     "p-6744a8b3c212.jpg",
@@ -1081,6 +1095,12 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-350.jpg"
   ],
   "nagradnye-statuetki": [
+    "p-01940a48fb84.jpg",
+    "p-9432b7846035.jpg",
+    "p-e1e4fb8c89b4.jpg",
+    "p-9a31b6fbcc0e.jpg",
+    "p-fda7f46f9fd9.jpg",
+    "p-4f446ada46ec.jpg",
     "p-e9baf637ffb5.jpg",
     "p-a80acffaa2d5.jpg",
     "p-1c1b9549de41.jpg",
@@ -1250,6 +1270,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "shildiki-abs-002.jpg"
   ],
   "tablitchki": [
+    "p-2df78ae9fdad.jpg",
+    "p-a96b100cf343.jpg",
     "p-f3c9e59f3a47.jpg",
     "p-09fa7b71d655.jpg",
     "p-31c98a1d5144.jpg",
@@ -1290,6 +1312,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-375.jpg"
   ],
   "tejbl-tenty": [
+    "p-2df78ae9fdad.jpg",
+    "p-a96b100cf343.jpg",
     "p-19d9f9230472.jpg",
     "p-f3c9e59f3a47.jpg",
     "p-72b5c70867d8.jpg",
@@ -1324,6 +1348,10 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-5a67e3e4cc28.jpg"
   ],
   "uf-pechat": [
+    "p-01940a48fb84.jpg",
+    "p-9432b7846035.jpg",
+    "p-e1e4fb8c89b4.jpg",
+    "p-fda7f46f9fd9.jpg",
     "p-8a6e9edf25eb.jpg",
     "p-86cc7e06b096.jpg",
     "p-a279351c4c50.jpg",

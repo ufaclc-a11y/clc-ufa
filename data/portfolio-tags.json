@@ -7834,5 +7834,109 @@
       "lazernaya-rezka": -180,
       "vyveski": -9
     }
+  },
+  "p-01940a48fb84.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "frezernaya-rezka",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -199,
+      "uf-pechat": -123,
+      "frezernaya-rezka": -37,
+      "nagradnye-statuetki": -61
+    }
+  },
+  "p-9432b7846035.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "frezernaya-rezka",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -198,
+      "uf-pechat": -122,
+      "frezernaya-rezka": -36,
+      "nagradnye-statuetki": -60
+    }
+  },
+  "p-e1e4fb8c89b4.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -197,
+      "uf-pechat": -121,
+      "nagradnye-statuetki": -59
+    }
+  },
+  "p-9a31b6fbcc0e.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "frezernaya-rezka",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -196,
+      "frezernaya-rezka": -35,
+      "nagradnye-statuetki": -58
+    }
+  },
+  "p-fda7f46f9fd9.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -195,
+      "uf-pechat": -120,
+      "nagradnye-statuetki": -57
+    }
+  },
+  "p-4f446ada46ec.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "frezernaya-rezka",
+      "nagradnye-statuetki"
+    ],
+    "order": {
+      "lazernaya-rezka": -194,
+      "frezernaya-rezka": -34,
+      "nagradnye-statuetki": -56
+    }
+  },
+  "p-2df78ae9fdad.jpg": {
+    "categories": [
+      "frezernaya-rezka",
+      "gravirovka",
+      "tablitchki",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "frezernaya-rezka": -33,
+      "gravirovka": -61,
+      "tablitchki": -19,
+      "tejbl-tenty": -6
+    }
+  },
+  "p-a96b100cf343.jpg": {
+    "categories": [
+      "frezernaya-rezka",
+      "gravirovka",
+      "tablitchki",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "frezernaya-rezka": -32,
+      "gravirovka": -60,
+      "tablitchki": -18,
+      "tejbl-tenty": -5
+    }
   }
 }
