@@ -6932,5 +6932,17 @@
       "uf-pechat": -70,
       "medali": -7
     }
+  },
+  "p-e6affb361232.jpg": {
+    "categories": [
+      "uf-pechat",
+      "frezernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "uf-pechat": -77,
+      "frezernaya-rezka": -22,
+      "dekor": 0
+    }
   }
 }
