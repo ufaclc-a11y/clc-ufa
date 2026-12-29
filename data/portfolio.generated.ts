@@ -84,6 +84,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-e6affb361232.jpg"
   ],
   "frezernaya-rezka": [
+    "p-c81b66f7de0c.jpg",
     "p-01940a48fb84.jpg",
     "p-9432b7846035.jpg",
     "p-9a31b6fbcc0e.jpg",
@@ -173,6 +174,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "frezernaya-rezka-050.jpg"
   ],
   "gravirovka": [
+    "p-c81b66f7de0c.jpg",
     "p-2df78ae9fdad.jpg",
     "p-a96b100cf343.jpg",
     "p-1481d07b49a1.jpg",
@@ -466,6 +468,10 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-72576a7afe62.jpg",
+    "p-3bee8f099777.jpg",
+    "p-7d5971696249.jpg",
+    "p-b17ec68afce9.jpg",
     "p-01940a48fb84.jpg",
     "p-9432b7846035.jpg",
     "p-e1e4fb8c89b4.jpg",
@@ -1087,6 +1093,9 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-382.jpg"
   ],
   "medalnitsa": [
+    "p-3bee8f099777.jpg",
+    "p-7d5971696249.jpg",
+    "p-b17ec68afce9.jpg",
     "medalnitsa-001.jpg",
     "lazernaya-rezka-150.jpg",
     "lazernaya-rezka-242.jpg",
@@ -1270,6 +1279,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "shildiki-abs-002.jpg"
   ],
   "tablitchki": [
+    "p-c81b66f7de0c.jpg",
     "p-2df78ae9fdad.jpg",
     "p-a96b100cf343.jpg",
     "p-f3c9e59f3a47.jpg",
@@ -1338,6 +1348,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-040.jpg"
   ],
   "toppery": [
+    "p-72576a7afe62.jpg",
     "p-c5ee0818eacb.jpg",
     "p-71c2a83903e8.jpg",
     "p-911ea20d24db.jpg"
@@ -1543,6 +1554,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "zagotovki-003.jpg"
   ],
   "zazhigalki": [
+    "p-b4f6d20bd38a.jpg",
     "p-cd5ed6f0fd28.jpg",
     "p-c753c8c3cbd6.jpg",
     "gravirovka-042.jpg",

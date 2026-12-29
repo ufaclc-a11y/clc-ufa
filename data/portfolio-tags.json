@@ -7938,5 +7938,65 @@
       "tablitchki": -18,
       "tejbl-tenty": -5
     }
+  },
+  "p-72576a7afe62.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "toppery"
+    ],
+    "order": {
+      "lazernaya-rezka": -203,
+      "toppery": -3
+    }
+  },
+  "p-c81b66f7de0c.jpg": {
+    "categories": [
+      "frezernaya-rezka",
+      "gravirovka",
+      "tablitchki"
+    ],
+    "order": {
+      "frezernaya-rezka": -38,
+      "gravirovka": -62,
+      "tablitchki": -20
+    }
+  },
+  "p-3bee8f099777.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "medalnitsa"
+    ],
+    "order": {
+      "lazernaya-rezka": -202,
+      "medalnitsa": -2
+    }
+  },
+  "p-7d5971696249.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "medalnitsa"
+    ],
+    "order": {
+      "lazernaya-rezka": -201,
+      "medalnitsa": -1
+    }
+  },
+  "p-b4f6d20bd38a.jpg": {
+    "categories": [
+      "zazhigalki"
+    ],
+    "order": {
+      "zazhigalki": -2
+    }
+  },
+  "p-b17ec68afce9.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "medalnitsa"
+    ],
+    "order": {
+      "lazernaya-rezka": -200,
+      "medalnitsa": 0
+    }
   }
 }
