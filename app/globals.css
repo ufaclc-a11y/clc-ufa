@@ -145,3 +145,14 @@ button, a, [role="button"] {
   z-index: 9999;
 }
 .skip-link:focus { top: 0; }
+
+/* Нижняя шторка (выбор категории портфолио на телефоне) */
+.bottom-sheet[open] {
+  animation: bottom-sheet-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bottom-sheet-in {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet[open] { animation: none; }
+}

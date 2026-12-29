@@ -6,6 +6,7 @@ import Link  from 'next/link'
 import { portfolioItems, portfolioCategories, type PortfolioItem } from '@/data/portfolio'
 
 const PAGE = 24
+const HEADER_H = 67 // высота фиксированной шапки, см. components/Header.tsx
 
 type Props = { limit?: number; showFilter?: boolean; defaultCategory?: string }
 
@@ -45,6 +46,18 @@ export function PortfolioGrid({ limit, showFilter = true, defaultCategory = 'all
     return () => window.removeEventListener('popstate', restoreFromHistory)
   }, [])
 
+  /* ── Мобильный выбор категории ── */
+  const topRef = useRef<HTMLDivElement>(null)
+
+  function pickFromSheet(id: string) {
+    changeCategory(id)
+    // Если лента уже прокручена, новая категория должна открыться с первого фото.
+    requestAnimationFrame(() => {
+      const top = topRef.current
+      if (top && top.getBoundingClientRect().top < HEADER_H) top.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+  }
+
   /* ── Lightbox helpers ── */
   const lightboxItems = limit ? items : filtered   // навигация по всем отфильтрованным
   const lbTotal = lightboxItems.length
@@ -75,8 +88,10 @@ export function PortfolioGrid({ limit, showFilter = true, defaultCategory = 'all
   return (
     <>
       {/* ── Filter buttons ── */}
+      {showFilter && <div ref={topRef} className="scroll-mt-[67px] sm:hidden" />}
+      {showFilter && <CategorySheet active={active} onPick={pickFromSheet} />}
       {showFilter && (
-        <div className="scrollbar-none -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Категории портфолио">
+        <div className="mb-8 hidden flex-wrap gap-2 pb-2 sm:flex" aria-label="Категории портфолио">
           {portfolioCategories.map(cat => {
             const isActive = active === cat.id
             const cls = `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm px-4 py-2 rounded-full font-semibold transition-[background-color,color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] focus-visible:ring-offset-2 active:scale-95 ${
@@ -319,6 +334,78 @@ function Lightbox({
           </Link>
         )}
       </div>
+    </div>
+  )
+}
+
+/* ── Телефон: одна кнопка под шапкой и список всех категорий снизу экрана ── */
+function CategorySheet({ active, onPick }: { active: string; onPick: (id: string) => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const current = portfolioCategories.find(c => c.id === active) ?? portfolioCategories[0]
+
+  function open() {
+    dialogRef.current?.showModal()
+    document.documentElement.style.overflow = 'hidden'
+    dialogRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  }
+  const unlock = () => { document.documentElement.style.overflow = '' }
+  useEffect(() => unlock, [])
+
+  return (
+    <div className="sticky top-[67px] z-30 -mx-4 mb-4 bg-[#F5F4F0] px-4 py-2 sm:hidden">
+      <button
+        type="button"
+        onClick={open}
+        aria-haspopup="dialog"
+        className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#D5D1C8] bg-white px-4 text-left text-base font-semibold text-[#1A1A1A] shadow-[0_2px_10px_rgba(77,48,20,0.08)] transition-transform duration-150 hover:border-[#C94700] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] focus-visible:ring-offset-2"
+      >
+        <span className="sr-only">Выбрать категорию. Сейчас: </span>
+        <span className="min-w-0 flex-1 truncate">{current.label}</span>
+        <span className="text-sm font-medium text-[#5C5852]">{current.count}</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C94700" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="portfolio-category-title"
+        onClose={unlock}
+        onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}
+        className="bottom-sheet m-0 mt-auto w-full max-w-none rounded-t-2xl bg-white p-0 text-[#1A1A1A] backdrop:bg-black/60"
+      >
+        <div className="flex max-h-[85dvh] flex-col">
+          <div className="flex items-center justify-between border-b border-[#E8E6E0] py-2 pl-4 pr-2">
+            <h2 id="portfolio-category-title" className="text-lg font-bold">Категория</h2>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Закрыть"
+              className="flex size-11 items-center justify-center rounded-full text-[#514E49] transition-colors hover:bg-[#F5F4F0] active:bg-[#E8E6E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00]"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <ul className="grid grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {portfolioCategories.map(cat => {
+              const isActive = cat.id === current.id
+              return (
+                <li key={cat.id} className={cat.id === 'all' ? 'col-span-2' : undefined}>
+                  <button
+                    type="button"
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => { dialogRef.current?.close(); onPick(cat.id) }}
+                    className={`flex h-full min-h-12 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[15px] max-[359px]:gap-1 max-[359px]:px-2.5 max-[359px]:text-sm font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1A1A1A] ${
+                      isActive ? 'bg-[#C94700] text-white' : 'bg-[#F5F4F0] hover:bg-[#E8E6E0] active:bg-[#DDD9D0]'
+                    }`}
+                  >
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{cat.label}</span>
+                    <span className={`shrink-0 text-xs font-medium ${isActive ? 'text-white' : 'text-[#5C5852]'}`}>{cat.count}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </dialog>
     </div>
   )
 }
