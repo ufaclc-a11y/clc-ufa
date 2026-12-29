@@ -7650,5 +7650,189 @@
       "nagradnye-statuetki": -47,
       "dekor": -16
     }
+  },
+  "p-a6ef7b319b9d.jpg": {
+    "categories": [
+      "dekor"
+    ],
+    "order": {
+      "dekor": -21
+    }
+  },
+  "p-1481d07b49a1.jpg": {
+    "categories": [
+      "gravirovka",
+      "shildiki-abs"
+    ],
+    "order": {
+      "gravirovka": -59,
+      "shildiki-abs": -10
+    }
+  },
+  "p-8a6e9edf25eb.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "lazernaya-rezka": -193,
+      "uf-pechat": -119,
+      "breloki": -8
+    }
+  },
+  "p-a84c40a406c6.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -20,
+      "lazernaya-rezka": -192
+    }
+  },
+  "p-6744a8b3c212.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -19,
+      "lazernaya-rezka": -191
+    }
+  },
+  "p-b9cea567ea1b.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -18,
+      "gravirovka": -58,
+      "lazernaya-rezka": -190
+    }
+  },
+  "p-19d9f9230472.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "gravirovka": -57,
+      "lazernaya-rezka": -189,
+      "tejbl-tenty": -4
+    }
+  },
+  "p-a2cf21382f28.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "zagotovki"
+    ],
+    "order": {
+      "lazernaya-rezka": -188,
+      "zagotovki": -12
+    }
+  },
+  "p-4c51d3b1779c.jpg": {
+    "categories": [
+      "kulony"
+    ],
+    "order": {
+      "kulony": -5
+    }
+  },
+  "p-d4b4a9fc0563.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "zagotovki"
+    ],
+    "order": {
+      "lazernaya-rezka": -187,
+      "zagotovki": -11
+    }
+  },
+  "p-7ffeb99be361.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "akril-klishe"
+    ],
+    "order": {
+      "lazernaya-rezka": -186,
+      "akril-klishe": -1
+    }
+  },
+  "p-86cc7e06b096.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "breloki"
+    ],
+    "order": {
+      "lazernaya-rezka": -185,
+      "uf-pechat": -118,
+      "breloki": -7
+    }
+  },
+  "p-a279351c4c50.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "lazernaya-rezka": -184,
+      "uf-pechat": -117,
+      "medali": -18
+    }
+  },
+  "p-7ff6d4574004.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor"
+    ],
+    "order": {
+      "dekor": -17,
+      "lazernaya-rezka": -183
+    }
+  },
+  "p-8e8f3c77335c.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "vyveski"
+    ],
+    "order": {
+      "gravirovka": -56,
+      "lazernaya-rezka": -182,
+      "vyveski": -10
+    }
+  },
+  "p-f3c9e59f3a47.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "tablitchki",
+      "tejbl-tenty"
+    ],
+    "order": {
+      "lazernaya-rezka": -181,
+      "uf-pechat": -116,
+      "tejbl-tenty": -3,
+      "tablitchki": -17
+    }
+  },
+  "p-ffb55b7e06ad.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "gravirovka",
+      "vyveski"
+    ],
+    "order": {
+      "gravirovka": -55,
+      "lazernaya-rezka": -180,
+      "vyveski": -9
+    }
   }
 }

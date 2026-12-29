@@ -9,6 +9,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-068.jpg"
   ],
   "akril-klishe": [
+    "p-7ffeb99be361.jpg",
     "p-e4aa59aed87a.png",
     "akril-klishe-001.jpg",
     "akril-klishe-002.jpg"
@@ -25,6 +26,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "bejdzhi-005.jpg"
   ],
   "breloki": [
+    "p-8a6e9edf25eb.jpg",
+    "p-86cc7e06b096.jpg",
     "p-d30de5901c5c.jpg",
     "p-2962f60d93b6.jpg",
     "p-e65f4e503584.jpg",
@@ -57,6 +60,11 @@ export const portfolioFiles: Record<string, string[]> = {
     "chasy-008.jpg"
   ],
   "dekor": [
+    "p-a6ef7b319b9d.jpg",
+    "p-a84c40a406c6.jpg",
+    "p-6744a8b3c212.jpg",
+    "p-b9cea567ea1b.jpg",
+    "p-7ff6d4574004.jpg",
     "p-ba7f0073f287.jpg",
     "p-4e9ede024b64.jpg",
     "p-451cf2614b47.jpg",
@@ -159,6 +167,11 @@ export const portfolioFiles: Record<string, string[]> = {
     "frezernaya-rezka-050.jpg"
   ],
   "gravirovka": [
+    "p-1481d07b49a1.jpg",
+    "p-b9cea567ea1b.jpg",
+    "p-19d9f9230472.jpg",
+    "p-8e8f3c77335c.jpg",
+    "p-ffb55b7e06ad.jpg",
     "p-430f46227bdd.jpg",
     "p-38b4edcbe295.jpg",
     "p-a51611203eba.jpg",
@@ -434,6 +447,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "shkatulki-fanera-014.jpg"
   ],
   "kulony": [
+    "p-4c51d3b1779c.jpg",
     "p-3f2a6021ee4d.jpg",
     "p-5b80ee99200e.jpg",
     "p-47db942f234e.jpg",
@@ -444,6 +458,20 @@ export const portfolioFiles: Record<string, string[]> = {
     "gravirovka-073.jpg"
   ],
   "lazernaya-rezka": [
+    "p-8a6e9edf25eb.jpg",
+    "p-a84c40a406c6.jpg",
+    "p-6744a8b3c212.jpg",
+    "p-b9cea567ea1b.jpg",
+    "p-19d9f9230472.jpg",
+    "p-a2cf21382f28.jpg",
+    "p-d4b4a9fc0563.jpg",
+    "p-7ffeb99be361.jpg",
+    "p-86cc7e06b096.jpg",
+    "p-a279351c4c50.jpg",
+    "p-7ff6d4574004.jpg",
+    "p-8e8f3c77335c.jpg",
+    "p-f3c9e59f3a47.jpg",
+    "p-ffb55b7e06ad.jpg",
     "p-e9baf637ffb5.jpg",
     "p-a80acffaa2d5.jpg",
     "p-1c1b9549de41.jpg",
@@ -1000,6 +1028,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-384.jpg"
   ],
   "medali": [
+    "p-a279351c4c50.jpg",
     "p-e736eb6e2357.jpg",
     "p-a359d3ac39ab.jpg",
     "p-a99aacf16820.jpg",
@@ -1206,6 +1235,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-384.jpg"
   ],
   "shildiki-abs": [
+    "p-1481d07b49a1.jpg",
     "p-3e05921040f1.jpg",
     "p-37f3881bf0f6.jpg",
     "p-9774d9ea0501.jpg",
@@ -1220,6 +1250,7 @@ export const portfolioFiles: Record<string, string[]> = {
     "shildiki-abs-002.jpg"
   ],
   "tablitchki": [
+    "p-f3c9e59f3a47.jpg",
     "p-09fa7b71d655.jpg",
     "p-31c98a1d5144.jpg",
     "p-6ee9af70420d.jpg",
@@ -1259,6 +1290,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-375.jpg"
   ],
   "tejbl-tenty": [
+    "p-19d9f9230472.jpg",
+    "p-f3c9e59f3a47.jpg",
     "p-72b5c70867d8.jpg",
     "p-4543c1a0fdd5.jpg",
     "p-282b5004d1d9.jpg",
@@ -1291,6 +1324,10 @@ export const portfolioFiles: Record<string, string[]> = {
     "p-5a67e3e4cc28.jpg"
   ],
   "uf-pechat": [
+    "p-8a6e9edf25eb.jpg",
+    "p-86cc7e06b096.jpg",
+    "p-a279351c4c50.jpg",
+    "p-f3c9e59f3a47.jpg",
     "p-e9baf637ffb5.jpg",
     "p-a80acffaa2d5.jpg",
     "p-1c1b9549de41.jpg",
@@ -1434,6 +1471,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "uf-pechat-025.jpg"
   ],
   "vyveski": [
+    "p-8e8f3c77335c.jpg",
+    "p-ffb55b7e06ad.jpg",
     "p-31c98a1d5144.jpg",
     "p-6ee9af70420d.jpg",
     "p-79d60b4dbf47.jpg",
@@ -1459,6 +1498,8 @@ export const portfolioFiles: Record<string, string[]> = {
     "lazernaya-rezka-375.jpg"
   ],
   "zagotovki": [
+    "p-a2cf21382f28.jpg",
+    "p-d4b4a9fc0563.jpg",
     "p-c3d7786f4f10.jpg",
     "p-876a5fecb0e5.jpg",
     "p-fe6d0a5242e6.jpg",
