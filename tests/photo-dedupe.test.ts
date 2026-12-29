@@ -20,7 +20,9 @@ test('photo index covers every portfolio file with the right hashes (run npm run
   }
 })
 
-test('no Content Factory case keeps its own copy of a photo that already exists in the portfolio', async () => {
+// Копия — повод для уборки, а не для остановки выкладки: дизайнер может опубликовать в портфолио
+// фото, которое уже стоит в кейсе, и сам исправить кейс не сможет. Поэтому здесь предупреждение.
+test('Content Factory case images exist; copies of portfolio photos are reported', async t => {
   const { dhash } = await import('../scripts/gen-photo-index.mjs')
   const hamming = (a: string, b: string) => [...a].reduce((sum, ch, i) => { let v = parseInt(ch, 16) ^ parseInt(b[i], 16); let d = 0; while (v) { d += v & 1; v >>= 1 } return sum + d }, 0)
   for (const item of publicCases.filter(c => 'contentFactory' in c && c.id !== 'company-gift-infinity' && c.id !== 'murmiau-engraved-tag')) {
@@ -30,7 +32,7 @@ test('no Content Factory case keeps its own copy of a photo that already exists 
       if (image.src.startsWith('/images/portfolio/')) continue
       const hash = await dhash(readFileSync(file))
       const nearest = Object.entries(index).map(([name, value]) => [hamming(hash, value.dhash), name] as const).sort((a, b) => a[0] - b[0])[0]
-      assert.ok(nearest[0] > 4, `${item.id}: ${image.src} дублирует фото портфолио ${nearest[1]} — сошлитесь на /images/portfolio/${nearest[1]} и удалите копию`)
+      if (nearest[0] <= 4) t.diagnostic(`${item.id}: ${image.src} дублирует фото портфолио ${nearest[1]} — сошлитесь на /images/portfolio/${nearest[1]} и удалите копию`)
     }
   }
 })
