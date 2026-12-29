@@ -6944,5 +6944,37 @@
       "frezernaya-rezka": -22,
       "dekor": 0
     }
+  },
+  "p-684bd4df656f.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "uf-pechat",
+      "medali"
+    ],
+    "order": {
+      "lazernaya-rezka": -135,
+      "uf-pechat": -78,
+      "medali": -8
+    }
+  },
+  "p-0a427c82c19e.jpg": {
+    "categories": [
+      "termosy"
+    ],
+    "order": {
+      "termosy": -4
+    }
+  },
+  "p-876a5fecb0e5.jpg": {
+    "categories": [
+      "lazernaya-rezka",
+      "dekor",
+      "zagotovki"
+    ],
+    "order": {
+      "lazernaya-rezka": -134,
+      "dekor": -1,
+      "zagotovki": -9
+    }
   }
 }
