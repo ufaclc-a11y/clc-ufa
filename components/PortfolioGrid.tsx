@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import Link  from 'next/link'
 import { PhotoCategories } from '@/components/PhotoCategories'
-import { portfolioItems, portfolioCategories, type PortfolioItem } from '@/data/portfolio'
+import { allWorks, portfolioItems, portfolioCategories, type PortfolioItem } from '@/data/portfolio'
 
 const PAGE = 24
 const HEADER_H = 67 // высота фиксированной шапки, см. components/Header.tsx
@@ -18,7 +18,7 @@ export function PortfolioGrid({ limit, showFilter = true, defaultCategory = 'all
 
   const filtered = useMemo(() =>
     active === 'all'
-      ? portfolioItems
+      ? allWorks
       : portfolioItems.filter(i => i.category === active),
     [active]
   )

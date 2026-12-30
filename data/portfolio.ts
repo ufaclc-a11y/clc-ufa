@@ -89,9 +89,13 @@ export const portfolioItems: PortfolioItem[] = CATEGORY_META.flatMap(c =>
   makeItems(c.id, c.label),
 )
 
+// «Все работы»: каждое фото один раз, даже если оно входит в несколько категорий.
+const seen = new Set<string>()
+export const allWorks: PortfolioItem[] = portfolioItems.filter(i => !seen.has(i.image) && seen.add(i.image))
+
 // Категории с непустым набором фото (+ виртуальная «Все работы»)
 export const portfolioCategories: PortfolioCategory[] = [
-  { id: 'all', label: 'Все работы', count: portfolioItems.length },
+  { id: 'all', label: 'Все работы', count: allWorks.length },
   ...CATEGORY_META
     .map(c => ({ id: c.id, label: c.label, count: (portfolioFiles[c.id] ?? []).length }))
     .filter(c => c.count > 0),

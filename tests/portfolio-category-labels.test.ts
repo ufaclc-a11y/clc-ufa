@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { portfolioItems, portfolioCategories } from '../data/portfolio'
+import { allWorks, portfolioItems, portfolioCategories } from '../data/portfolio'
 
 test('every photo lists all its categories, shortest label first', () => {
   const label = new Map(portfolioCategories.map(c => [c.id, c.label]))
@@ -12,4 +12,10 @@ test('every photo lists all its categories, shortest label first', () => {
     i.categoryLabels.forEach((l, n, all) => assert.ok(n === 0 || all[n - 1].length <= l.length, `${i.image}: ${all}`))
   }
   assert.ok(portfolioItems.some(i => i.categoryLabels.length > 3))
+})
+
+test('all works show each photo once, in the original order', () => {
+  const images = allWorks.map(i => i.image)
+  assert.deepEqual(images, [...new Set(portfolioItems.map(i => i.image))])
+  assert.equal(portfolioCategories[0].count, images.length)
 })
