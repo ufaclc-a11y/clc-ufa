@@ -225,8 +225,8 @@ class PublishApp:
         self.cat_canvas.configure(yscrollcommand=sb.set)
         self.cat_canvas.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
-        self.cat_canvas.bind_all("<MouseWheel>",
-                                 lambda e: self.cat_canvas.yview_scroll(-1 * (e.delta // 120), "units"))
+        self.cat_canvas.bind_all("<MouseWheel>", lambda e: self.site_tab.wheel(e) if self._on_site_tab()
+                                 else self.cat_canvas.yview_scroll(-1 * (e.delta // 120), "units"))
 
         tk.Button(right, text="＋  Добавить категорию", command=self.add_category,
                   bg=BG, fg=ORANGE, relief="flat", font=("Arial", 11), cursor="hand2",
@@ -250,7 +250,7 @@ class PublishApp:
             activebackground=GREEN_D, activeforeground="white")
         self.btn_publish.pack(side="right", padx=16)
 
-        logwrap = tk.Frame(bottom, bg=BG2)
+        self.logwrap = logwrap = tk.Frame(bottom, bg=BG2)
         logwrap.pack(fill="x", padx=16, pady=(0, 10))
         self.log = tk.Text(logwrap, height=6, bg=PANEL, fg="#bbb", font=("Consolas", 9),
                            relief="flat", bd=0, wrap="word", state="disabled")
@@ -260,6 +260,21 @@ class PublishApp:
         logsb.pack(side="right", fill="y")
 
         self._render_categories()
+        self.notebook.bind('<<NotebookTabChanged>>', lambda e: self._tab_changed())
+
+    def _on_site_tab(self):
+        return self.notebook.index('current') == 1
+
+    def _tab_changed(self):
+        """Кнопка новых фото и журнал на вкладке сайта не нужны: место отдаём фотографиям."""
+        site = self._on_site_tab()
+        if site:
+            self.btn_publish.pack_forget()
+            self.logwrap.pack_forget()
+            self.site_tab.opened()
+        else:
+            self.btn_publish.pack(side="right", padx=16)
+            self.logwrap.pack(fill="x", padx=16, pady=(0, 10))
 
     def _flat_btn(self, parent, text, cmd):
         return tk.Button(parent, text=text, command=cmd, bg="#1a1a1a", fg=ORANGE,
@@ -492,6 +507,8 @@ class PublishApp:
                 self.btn_publish.config(state='disabled')
             return
         pending = safe_publisher.load_batch(NEWDIR)
+        if hasattr(self, 'site_tab'):
+            self.site_tab.pending_changed(pending)
         if pending and not pending.get('complete'):
             label = '⏳  ПОВТОРИТЬ ИЗМЕНЕНИЕ / ВОССТАНОВЛЕНИЕ' if pending.get('kind') == 'edit' else '⏳  ПОВТОРИТЬ ПРОВЕРКУ / ПУБЛИКАЦИЮ ПАЧКИ'
             self.btn_publish.config(state='normal', text=label)
@@ -555,9 +572,7 @@ class PublishApp:
         pending = safe_publisher.load_batch(NEWDIR)
         resuming = pending and not pending.get('complete')
         if resuming and pending.get('kind') == 'edit':
-            msg = 'Повторить сохранённое изменение категорий / восстановление?\n'
-            msg += '\n'.join(name + ': ' + ', '.join((change['before'] or {}).get('categories', [])) + ' → ' + ', '.join((change['after'] or {}).get('categories', [])) for name, change in pending['changes'].items())
-            msg += '\n\nНовые фото не затрагиваются. Прямой URL изображения может остаться доступным.'
+            msg = 'Повторить прошлое сохранение. ' + self._describe_changes(pending)
             if self._confirm_changes(msg):
                 self.busy = True
                 self._update_publish_btn()
@@ -600,7 +615,7 @@ class PublishApp:
         """Scrollable, explicit review even for hundreds of selected memberships."""
         from tkinter import ttk
         dialog = tk.Toplevel(self.root)
-        dialog.title('Подтвердите точные изменения на сайте')
+        dialog.title('Сохранить изменения на сайте?')
         dialog.geometry('1000x700')
         dialog.minsize(640, 400)
         dialog.transient(self.root)
@@ -608,8 +623,8 @@ class PublishApp:
         approved = [False]
         dialog.columnconfigure(0, weight=1)
         dialog.rowconfigure(2, weight=1)
-        ttk.Label(dialog, text='Проверьте полный список. Ничего не отправляется до нажатия «Подтвердить».').grid(row=0, column=0, padx=14, pady=12)
-        ttk.Label(dialog, text='Удаление из портфолио убирает только связи с категориями. Физические файлы сохраняются; прямой URL может оставаться доступным.', wraplength=600, justify='left').grid(row=1, column=0, sticky='ew', padx=14, pady=(0, 12))
+        ttk.Label(dialog, text='Проверьте список. До нажатия «Сохранить на сайт» ничего не изменится.').grid(row=0, column=0, padx=14, pady=12)
+        ttk.Label(dialog, text='Убранные фото исчезают из портфолио, но физические файлы сохраняются: прямая ссылка (URL) на картинку может открываться. Вернуть фото можно через «Историю изменений».', wraplength=600, justify='left').grid(row=1, column=0, sticky='ew', padx=14, pady=(0, 12))
         body = ttk.Frame(dialog)
         body.grid(row=2, column=0, sticky='nsew', padx=14)
         text = tk.Text(body, wrap='word', font=('Consolas', 11))
@@ -626,11 +641,22 @@ class PublishApp:
             dialog.destroy()
         cancel = ttk.Button(controls, text='Отмена', command=dialog.destroy)
         cancel.pack(side='right', padx=8)
-        ttk.Button(controls, text='Подтвердить', command=confirm).pack(side='right')
+        ttk.Button(controls, text='Сохранить на сайт', command=confirm).pack(side='right')
         cancel.focus_set()
         dialog.bind('<Escape>', lambda event: dialog.destroy())
         self.root.wait_window(dialog)
         return approved[0]
+
+    def _describe_changes(self, operation):
+        label = self.site_tab.label if hasattr(self, 'site_tab') else str
+        lines = ['Изменится фото: ' + str(len(operation['changes']))]
+        for name, change in operation['changes'].items():
+            before = ', '.join(map(label, (change['before'] or {}).get('categories', []))) or 'нет на сайте'
+            after = ', '.join(map(label, (change['after'] or {}).get('categories', []))) or 'УБРАТЬ С САЙТА'
+            lines.append(name + '\n  было:   ' + before + '\n  станет: ' + after)
+        lines.append('Файлы фото не удаляются. Прямой URL картинки может остаться доступным, '
+                     'поэтому для конфиденциальных фото этого недостаточно.')
+        return '\n\n'.join(lines)
 
     def _submit_operation(self, operation):
         if self.busy:
@@ -638,17 +664,9 @@ class PublishApp:
         try:
             pending = safe_publisher.load_batch(NEWDIR)
             if pending and not pending.get('complete'):
-                messagebox.showinfo('Сначала завершите пачку', 'Есть незавершённая квитанция. Нажмите кнопку повтора внизу окна.')
+                messagebox.showinfo('Сначала завершите пачку', 'Прошлая публикация не завершена. Нажмите кнопку повтора: для новых фото она внизу вкладки «Новые фото», для категорий — вверху вкладки «Фото на сайте».')
                 return
-            lines = ['Изменить категории на сайте? Файлов: ' + str(len(operation['changes']))]
-            for name, change in operation['changes'].items():
-                before = ', '.join((change['before'] or {}).get('categories', [])) or '(нет в портфолио)'
-                after = ', '.join((change['after'] or {}).get('categories', [])) or '(убрать из всего портфолио)'
-                lines.append(name + '\n  ' + before + ' → ' + after)
-            lines.append('\nФизические файлы и оригиналы НЕ удаляются. Прямой URL изображения может остаться доступным. '
-                         'Это не удаление конфиденциальных данных. Восстановление — через журнал.\n'
-                         'После подтверждения: push в main, deploy.yml и проверка полного индекса сайта.')
-            if not self._confirm_changes('\n\n'.join(lines)):
+            if not self._confirm_changes(self._describe_changes(operation)):
                 return
             if pending:
                 safe_publisher.atomic_json(os.path.join(NEWDIR, '.publisher', 'last-completed.json'), pending)
@@ -663,8 +681,8 @@ class PublishApp:
         if self.busy:
             return
         if not messagebox.askyesno('Отменить неподтверждённое изменение',
-                'Проверить свежий main и отменить только НЕ принятый push изменения категорий?\n'
-                'Если main уже принял операцию, отмена будет запрещена. Входящая пачка фото не отменяется.'):
+                'Отменить прошлое изменение категорий?\n'
+                'Если оно уже успело уйти на сайт, отмена не сработает: тогда нажмите «Повторить».'):
             return
         self.busy = True
         self._update_publish_btn()
@@ -678,8 +696,8 @@ class PublishApp:
                 self.busy = False
                 self._update_publish_btn()
                 if hasattr(self, 'site_tab'):
-                    self.site_tab.invalidate('Непринятое изменение отменено. Обновите каталог и выберите изменения заново.')
-                self._set_status('Отменено до принятого push. Квитанция сохранена; оригиналы и теги не изменены.', ORANGE)
+                    self.site_tab.refresh()
+                self._set_status('Прошлое изменение отменено, на сайте ничего не поменялось.', ORANGE)
             self.root.after(0, finished)
         except Exception as error:
             self._publication_failed(str(error))
@@ -687,9 +705,10 @@ class PublishApp:
     def _operation_worker(self, operation):
         """Same durable publication gates as uploads, without touching input files."""
         try:
+            self._set_status('Отправляю изменения…', ORANGE)
             sha = safe_publisher.publish_batch(ROOT, NEWDIR, operation, log=self._log)
             self._log('main принял SHA ' + sha + '; жду точный deploy.yml.')
-            self._set_status('Жду deploy.yml и проверяю полный индекс сайта…', ORANGE)
+            self._set_status('Изменения отправлены, сайт обновляется. Обычно это несколько минут, окно не закрывайте.', ORANGE)
             run = safe_publisher.wait_for_deploy(sha)
             operation['workflow_run_id'] = run['id']
             safe_publisher.save_batch(NEWDIR, operation)
@@ -700,10 +719,10 @@ class PublishApp:
             def finished():
                 self.busy = False
                 self._update_publish_btn()
-                self._set_status('Готово: изменения категорий и полный индекс сайта проверены.', GREEN)
+                self._set_status('Готово: изменения уже на сайте.', GREEN)
                 if hasattr(self, 'site_tab'):
-                    self.site_tab.invalidate('Операция проверена. Обновите каталог для следующих изменений.')
-                messagebox.showinfo('Готово', 'Изменения подтверждены на сайте. Оригиналы и входящие теги не изменены.')
+                    self.site_tab.operation_finished(operation)
+                messagebox.showinfo('Готово', 'Изменения уже на сайте.')
             self.root.after(0, finished)
         except Exception as error:
             self._publication_failed(str(error))
@@ -756,10 +775,22 @@ class PublishApp:
 
     def _publication_failed(self, detail):
         self._log("✖ Публикация не подтверждена: " + detail)
-        self._set_status("Не подтверждено. Оригиналы и разметка сохранены; повторите публикацию.", "#e9a000")
+        try:
+            pending = safe_publisher.load_batch(NEWDIR)
+        except Exception:
+            pending = None
+        edit = bool(pending) and pending.get('kind') == 'edit' and not pending.get('complete')
+        self._set_status("Сохранение не подтвердилось. Кнопки «Повторить» и «Отменить его» — вверху вкладки «Фото на сайте»." if edit else
+                         "Не подтверждено. Оригиналы и разметка сохранены; повторите публикацию.", "#e9a000")
         def failed():
             self.busy = False
             self._update_publish_btn()
+            if edit:
+                messagebox.showerror("Сохранение не подтвердилось",
+                    "Изменения могли уже уйти на сайт, но проверить это не получилось.\n\n"
+                    "Нажмите «Повторить» вверху вкладки «Фото на сайте»: повтор безопасен, ничего не задвоится. "
+                    "Если не помогает — «Отменить его».\n\nПодробности: " + detail)
+                return
             messagebox.showerror("Публикация не подтверждена",
                 detail + "\n\nPush мог уже пройти. Оригиналы, разметка и квитанция сохранены. "
                 "Нажмите «Опубликовать» ещё раз: продолжится та же пачка без новых дублей. "
@@ -780,6 +811,8 @@ class PublishApp:
         self.photos = scan_photos()
         self.idx = 0
         self._show_photo()
+        if hasattr(self, 'site_tab'):
+            self.site_tab.invalidate('Добавлены новые фото. Список обновится при открытии вкладки.')
         self._set_status("Готово: deploy и живые категории проверены; оригиналы перенесены в папку «Опубликованные».", GREEN)
         messagebox.showinfo("Опубликовано", "Успешный deploy и фото в категориях clc-ufa.ru проверены.\n"
                            "Оригиналы перенесены в папку «Опубликованные».")
@@ -791,6 +824,11 @@ class PublishApp:
             messagebox.showinfo('Операция выполняется', 'Дождитесь результата. При сбое квитанция позволит повторить операцию.')
             return
         site = getattr(self, 'site_tab', None)
+        if site and site.draft and not messagebox.askyesno('Есть несохранённые правки',
+                f'Категории {len(site.draft)} фото изменены, но не сохранены на сайт.\nЗакрыть и потерять правки?'):
+            return
+        if site:
+            site.draft.items.clear()
         if site and getattr(site, '_thumbnail_running', False):
             site.invalidate('Дожидаюсь завершения текущего запроса миниатюры перед закрытием…')
             self.root.after(100, self._close)
@@ -799,11 +837,10 @@ class PublishApp:
 
     def _bind_keys(self):
         self.root.protocol('WM_DELETE_WINDOW', self._close)
-        self.root.bind("<Right>",  lambda e: self.next_photo())
-        self.root.bind("<Return>", lambda e: self.next_photo())
-        self.root.bind("<Left>",   lambda e: self.prev_photo())
-        self.root.bind("<space>",  lambda e: self.skip_photo())
-        self.root.bind("<Escape>", lambda e: self._close())
+        # Эти клавиши относятся к новым фото: на вкладке сайта они не должны листать их или закрывать окно.
+        for key, action in (("<Right>", self.next_photo), ("<Return>", self.next_photo), ("<Left>", self.prev_photo),
+                            ("<space>", self.skip_photo), ("<Escape>", self._close)):
+            self.root.bind(key, lambda e, act=action: None if self._on_site_tab() else act())
 
 
 # ─── Запуск ──────────────────────────────────────────────────────────────────

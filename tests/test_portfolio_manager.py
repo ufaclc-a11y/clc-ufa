@@ -78,6 +78,24 @@ class GitMutationTests(unittest.TestCase):
         self.assertEqual(len(checked), 2)
         self.assertIn('temporary screenshots/never-hydrate.bin', self.git(self.remote, 'ls-tree', '-r', '--name-only', 'main'))
 
+    def test_light_catalog_equals_full_one_and_downloads_only_photos_missing_on_site(self):
+        import portfolio_manager as manager
+        import safe_photo_publisher as core
+        from unittest.mock import patch
+        core.publish_batch(self.repo, self.new, self.batch)
+        full = manager.read_catalog(self.repo)
+        fresh = self.batch['items'][0]['dest']
+        hydrated = []
+        real_digest = core.digest
+        with patch.object(core, 'digest', side_effect=lambda path: hydrated.append(Path(path).name) or real_digest(path)), \
+             patch.object(core, 'generate_index', side_effect=AssertionError('must not hydrate every image')):
+            live = {'old.jpg': full['hashes']['old.jpg']}
+            self.assertEqual(manager.read_catalog(self.repo, known_hashes=live), full)
+            self.assertEqual(hydrated, [fresh])
+            hydrated.clear()
+            self.assertEqual(manager.read_catalog(self.repo, known_hashes=full['hashes']), full)
+            self.assertEqual(hydrated, [])
+
     def test_unrelated_concurrent_journal_append_survives_nonfastforward_retry(self):
         import portfolio_manager as manager
         import safe_photo_publisher as core
@@ -374,37 +392,52 @@ class GuiOperationTests(unittest.TestCase):
         self.assertEqual(self.app.assign['one.jpg'], ['new', 'old unknown'])
 
 
-class GalleryEntryTests(unittest.TestCase):
-    def test_actual_gallery_actions_scope_remove_category_and_recovery(self):
-        import ast
-        import types
+class DraftTests(unittest.TestCase):
+    def setUp(self):
         import portfolio_manager as manager
-        source = Path(__file__).resolve().parents[1] / 'portfolio_manager_ui.py'
-        self.assertTrue(source.exists(), 'missing site gallery UI')
-        tree = ast.parse(source.read_text())
-        nodes = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
-        ns = {'manager': manager, 'messagebox': types.SimpleNamespace(showerror=lambda *a, **kw: self.fail(str(a)))}
-        exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), ns)
-        tab = ns['PortfolioTab'].__new__(ns['PortfolioTab'])
-        operations = []
-        tab.owner = types.SimpleNamespace(busy=False, _submit_operation=operations.append)
-        tab.selected = {'one.jpg', 'two.jpg'}
-        tab.snapshot = {'manifest': {'one.jpg': {'categories': ['a', 'b'], 'order': {'a': 1, 'b': 8}},
-                                     'two.jpg': {'categories': ['a'], 'order': {'a': 4}, 'caption': 'keep'}},
-                        'hashes': {'one.jpg': '1'*64, 'two.jpg': '2'*64}, 'history': manager.empty_history()}
-        tab.category = types.SimpleNamespace(get=lambda: 'a')
-        tab._remove_category()
-        manifest, journal = manager.apply_operation(tab.snapshot['manifest'], tab.snapshot['history'], operations[-1])
-        self.assertEqual(manifest['one.jpg']['categories'], ['b'])
+        self.manager = manager
+        self.draft = manager.Draft()
+        self.snapshot = {'manifest': {'one.jpg': {'categories': ['a', 'b'], 'order': {'a': 1, 'b': 8}},
+                                      'two.jpg': {'categories': ['a'], 'order': {'a': 4}, 'caption': 'keep'}},
+                         'hashes': {'one.jpg': '1'*64, 'two.jpg': '2'*64}, 'history': manager.empty_history()}
+
+    def test_group_toggle_keeps_each_photos_other_categories(self):
+        self.assertEqual(self.draft.toggle(self.snapshot, ['one.jpg', 'two.jpg'], 'c', True), [])
+        self.assertEqual(self.draft.categories(self.snapshot, 'one.jpg'), ['a', 'b', 'c'])
+        self.assertEqual(self.draft.categories(self.snapshot, 'two.jpg'), ['a', 'c'])
+        self.draft.toggle(self.snapshot, ['one.jpg', 'two.jpg'], 'c', False)
+        self.assertEqual(len(self.draft), 0, 'returning to the original state is not an edit')
+
+    def test_last_category_cannot_disappear_by_accident(self):
+        self.assertEqual(self.draft.toggle(self.snapshot, ['one.jpg', 'two.jpg'], 'a', False), ['two.jpg'])
+        self.assertEqual(len(self.draft), 0, 'a blocked toggle must not be half applied')
+
+    def test_removed_photo_returns_with_its_categories(self):
+        self.draft.remove(self.snapshot, ['one.jpg'])
+        self.assertTrue(self.draft.removed('one.jpg'))
+        self.draft.toggle(self.snapshot, ['one.jpg'], 'c', True)
+        self.assertEqual(self.draft.categories(self.snapshot, 'one.jpg'), ['a', 'b', 'c'])
+
+    def test_rebase_drops_only_photos_changed_elsewhere(self):
+        self.draft.toggle(self.snapshot, ['one.jpg', 'two.jpg'], 'c', True)
+        self.snapshot['manifest']['one.jpg']['categories'] = ['b']
+        self.assertEqual(self.draft.rebase(self.snapshot), ['one.jpg'])
+        self.assertEqual(list(self.draft.items), ['two.jpg'])
+
+    def test_one_operation_with_different_edits_applies_and_undoes_exactly(self):
+        original = copy.deepcopy(self.snapshot['manifest'])
+        self.draft.toggle(self.snapshot, ['one.jpg'], 'c', True)
+        self.draft.toggle(self.snapshot, ['one.jpg'], 'a', False)
+        self.draft.remove(self.snapshot, ['two.jpg'])
+        operation = self.draft.operation(self.snapshot)
+        manifest, journal = self.manager.apply_operation(self.snapshot['manifest'], self.snapshot['history'], operation)
+        self.assertEqual(manifest['one.jpg']['categories'], ['b', 'c'])
+        self.assertEqual(manifest['one.jpg']['order']['b'], 8)
         self.assertNotIn('two.jpg', manifest)
-        tab.snapshot.update(manifest=manifest, history=journal)
-        tab._restore_action(operations[-1]['id'])
-        restored, _ = manager.apply_operation(manifest, journal, operations[-1])
-        self.assertEqual(restored['two.jpg']['caption'], 'keep')
-        self.assertEqual(restored['one.jpg']['order'], {'a': 1, 'b': 8})
-        tab.owner.busy = True
-        tab._remove_category()
-        self.assertEqual(len(operations), 2)
+        self.assertTrue(journal['actions'][0]['at'])
+        undo = self.manager.prepare_undo(dict(self.snapshot, manifest=manifest, history=journal), operation['id'])
+        restored, _ = self.manager.apply_operation(manifest, journal, undo)
+        self.assertEqual(restored, original)
 
 
 class RealWorkflowTests(unittest.TestCase):

@@ -238,7 +238,11 @@ def git(cwd, *args, check=True):
     return result
 
 
-def sparse_main(work):
+CATALOG_FILES = ('/data/portfolio-tags.json', '/data/portfolio-history.json', '/data/portfolio.ts',
+                 '/data/portfolio.generated.ts', '/scripts/gen-portfolio.mjs')
+
+
+def sparse_main(work, images=('/public/images/portfolio/',)):
     """Hydrate only the generator/portfolio closure, never screenshots or videos.
 
     Full ancestry is intentionally retained for durable candidate reconciliation.
@@ -247,9 +251,7 @@ def sparse_main(work):
     git(work, 'config', 'remote.origin.promisor', 'true')
     git(work, 'config', 'remote.origin.partialclonefilter', 'blob:none')
     git(work, 'sparse-checkout', 'init', '--no-cone')
-    git(work, 'sparse-checkout', 'set', '--no-cone', '/data/portfolio-tags.json',
-        '/data/portfolio-history.json', '/data/portfolio.ts', '/data/portfolio.generated.ts',
-        '/scripts/gen-portfolio.mjs', '/public/images/portfolio/')
+    git(work, 'sparse-checkout', 'set', '--no-cone', *CATALOG_FILES, *images)
 
 
 def generate_index(work):
